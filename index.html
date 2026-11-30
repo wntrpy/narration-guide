@@ -1,0 +1,4123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Scene Narration Guide</title>
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="https://i.pinimg.com/736x/b9/cf/4c/b9cf4c5b887916e4f9ec92f1d82486e1.jpg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #1c1b19;
+        --ink-soft: #4b463d;
+        --paper: #faf8f4;
+        --paper-raised: #ffffff;
+        --line: #e4dfd4;
+        --tag: #c77d22;
+        --tag-soft: #f3e3cc;
+        --sage: #3e6259;
+        --sage-soft: #e1eae7;
+        --danger: #a8432f;
+        --snow-color: #6f8795;
+        --radius: 3px;
+        --sans: "Space Grotesk", system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --ink: #f3f0e9;
+          --ink-soft: #c7c1b4;
+          --paper: #171613;
+          --paper-raised: #201f1b;
+          --line: #34322b;
+          --tag-soft: #3a2c18;
+          --sage-soft: #1c2624;
+          --snow-color: #fff;
+        }
+      }
+      :root[data-theme="dark"] {
+        --ink: #f3f0e9;
+        --ink-soft: #c7c1b4;
+        --paper: #171613;
+        --paper-raised: #201f1b;
+        --line: #34322b;
+        --tag-soft: #3a2c18;
+        --sage-soft: #1c2624;
+        --snow-color: #fff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.55;
+        font-size: 16px;
+        min-height: 100%;
+      }
+      a {
+        color: inherit;
+      }
+      button {
+        font-family: inherit;
+        transition:
+          background-color 0.16s ease,
+          border-color 0.16s ease,
+          color 0.16s ease,
+          opacity 0.16s ease,
+          transform 0.16s ease;
+      }
+      button:hover {
+        transform: translateY(-1px);
+      }
+      button:active {
+        transform: translateY(0);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--tag);
+        outline-offset: 2px;
+      }
+
+      .app {
+        display: flex;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+
+      /* ---------- Sidebar ---------- */
+      .sidebar {
+        width: 230px;
+        flex-shrink: 0;
+        background: var(--paper-raised);
+        border-right: 1px solid var(--line);
+        padding: 20px 12px;
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        overflow-y: auto;
+        transition:
+          width 0.2s ease,
+          padding 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .sidebar-toggle {
+        position: fixed;
+        bottom: 18px;
+        left: 211px;
+        z-index: 8;
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px;
+        border: 1px solid var(--tag);
+        border-radius: 50%;
+        background: var(--tag);
+        color: var(--paper);
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgb(28 27 25 / 22%);
+        transition:
+          left 0.2s ease,
+          background-color 0.16s ease,
+          color 0.16s ease;
+      }
+      .sidebar-toggle:hover {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--paper);
+        transform: none;
+      }
+      .sidebar-toggle svg {
+        width: 17px;
+        height: 17px;
+      }
+      .sidebar-onboarding {
+        position: fixed;
+        left: 200px;
+        bottom: 62px;
+        z-index: 7;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 190px;
+        padding: 8px 10px;
+        border: 1px solid var(--tag);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        box-shadow: 0 6px 18px rgb(28 27 25 / 22%);
+        font-size: 0.78rem;
+        line-height: 1.35;
+        pointer-events: none;
+      }
+      .sidebar-onboarding[hidden] {
+        display: none;
+      }
+      .sidebar-onboarding::after {
+        content: "";
+        position: absolute;
+        bottom: -7px;
+        left: 14px;
+        width: 12px;
+        height: 12px;
+        border-right: 1px solid var(--tag);
+        border-bottom: 1px solid var(--tag);
+        background: var(--paper-raised);
+        transform: rotate(45deg);
+      }
+      .sidebar-onboarding svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        color: var(--tag);
+        transform: rotate(25deg);
+      }
+      body.sidebar-collapsed .sidebar {
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        border-right-color: transparent;
+        overflow: hidden;
+      }
+      body.sidebar-collapsed .sidebar-toggle {
+        left: 12px;
+      }
+      body.sidebar-collapsed .sidebar-onboarding {
+        left: 56px;
+      }
+      body.sidebar-collapsed .sidebar-onboarding::after {
+        left: -7px;
+        bottom: 12px;
+        transform: rotate(135deg);
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: -0.01em;
+        padding: 0 10px 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .brand .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--tag);
+        flex-shrink: 0;
+      }
+      .brand-sub {
+        padding: 0 10px 18px;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+      nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .navbtn {
+        text-align: left;
+        background: none;
+        border: none;
+        color: var(--ink-soft);
+        padding: 10px 10px;
+        border-radius: var(--radius);
+        font-size: 0.92rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .navbtn .n {
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        color: var(--tag);
+        width: 16px;
+      }
+      .navbtn:hover {
+        background: var(--sage-soft);
+        color: var(--ink);
+      }
+      .navbtn.active {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .navbtn.active .n {
+        color: var(--tag);
+      }
+
+      /* ---------- Main ---------- */
+      main {
+        flex: 1;
+        min-width: 0;
+        padding: 28px 36px 80px;
+        max-width: 920px;
+      }
+      body.wide-main main {
+        max-width: 1400px;
+        width: 100%;
+      }
+      body.wide-main.sidebar-collapsed main {
+        max-width: none;
+      }
+      @media (max-width: 780px) {
+        .app {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+          position: static;
+          border-right: none;
+          border-bottom: 1px solid var(--line);
+          transition:
+            max-height 0.2s ease,
+            padding 0.2s ease;
+          max-height: 500px;
+        }
+        .sidebar-toggle {
+          bottom: 12px;
+          left: auto;
+          right: 12px;
+        }
+        .sidebar-onboarding {
+          left: auto;
+          right: 56px;
+          bottom: 54px;
+        }
+        .sidebar-onboarding::after {
+          left: auto;
+          right: -7px;
+          bottom: 12px;
+          border-left: 0;
+          border-top: 1px solid var(--tag);
+          transform: rotate(-45deg);
+        }
+        body.sidebar-collapsed .sidebar {
+          width: 100%;
+          max-height: 0;
+          padding-top: 0;
+          padding-bottom: 0;
+          border-bottom-color: transparent;
+        }
+        body.sidebar-collapsed .sidebar-toggle {
+          left: auto;
+        }
+        nav {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        main {
+          padding: 20px 16px 60px;
+        }
+      }
+
+      h1.pagetitle {
+        font-size: 1.55rem;
+        margin: 0 0 6px;
+        letter-spacing: -0.01em;
+      }
+      .pagedesc {
+        color: var(--ink-soft);
+        font-size: 1rem;
+        line-height: 1.6;
+        margin: 0 0 22px;
+        max-width: 62ch;
+      }
+      .patch-notes {
+        display: none;
+        width: fit-content;
+        max-width: 100%;
+        margin: -8px 0 18px;
+        padding: 5px 9px;
+        border-left: 2px solid var(--tag);
+        color: var(--ink-soft);
+        font-size: 0.74rem;
+        line-height: 1.4;
+      }
+      .patch-notes.show {
+        display: block;
+      }
+      .patch-notes strong {
+        display: block;
+        color: var(--tag);
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .patch-note-item {
+        display: block;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--paper-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        margin-bottom: 22px;
+        max-width: 420px;
+      }
+      .search input {
+        border: none;
+        outline: none;
+        background: none;
+        color: var(--ink);
+        font-size: 0.95rem;
+        width: 100%;
+        font-family: var(--sans);
+      }
+      .search svg {
+        flex-shrink: 0;
+        opacity: 0.55;
+      }
+
+      section.panel {
+        display: none;
+      }
+      section.panel.active {
+        display: block;
+      }
+
+      .card {
+        background: var(--paper-raised);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        margin-bottom: 14px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+      .card p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 1rem;
+        line-height: 1.65;
+      }
+
+      /* ---------- Usage health panel ---------- */
+      .usage-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .usage-stat {
+        min-height: 96px;
+      }
+      .usage-stat-value {
+        display: block;
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 7px;
+      }
+      .usage-stat-label {
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+      }
+      .usage-stat.warning {
+        border-color: var(--danger);
+      }
+      .usage-stat.warning .usage-stat-value {
+        color: var(--danger);
+      }
+      .usage-loading,
+      .usage-error,
+      .usage-empty {
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+      }
+      .usage-error {
+        color: var(--danger);
+      }
+      .usage-egress-bar {
+        height: 12px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--line);
+        margin: 12px 0 8px;
+      }
+      .usage-egress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--sage);
+        transition: width 0.2s ease;
+      }
+      .usage-egress-fill.warning {
+        background: var(--danger);
+      }
+      .usage-egress-meta,
+      .usage-egress-days,
+      .usage-egress-updated,
+      .usage-egress-notice {
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+      }
+      .usage-egress-notice {
+        margin-top: 8px;
+        color: var(--danger);
+        font-weight: 600;
+      }
+      .usage-scene-list {
+        display: grid;
+        gap: 10px;
+      }
+      .usage-scene-row {
+        display: grid;
+        grid-template-columns: minmax(110px, 180px) 1fr 34px;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+      }
+      .usage-scene-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .usage-synthetic-tag {
+        display: inline-block;
+        margin-left: 5px;
+        padding: 1px 5px;
+        border-radius: 999px;
+        background: var(--tag-soft);
+        color: var(--tag);
+        font-size: 0.65rem;
+        vertical-align: middle;
+      }
+      .usage-bar-track {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: var(--line);
+      }
+      .usage-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--tag);
+      }
+      .usage-week-chart {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(28px, 1fr));
+        align-items: end;
+        gap: 8px;
+        min-height: 150px;
+        padding-top: 8px;
+      }
+      .usage-week-column {
+        min-width: 0;
+        display: grid;
+        grid-template-rows: 110px auto;
+        align-items: end;
+        gap: 5px;
+        text-align: center;
+      }
+      .usage-week-bar {
+        width: 100%;
+        min-height: 3px;
+        align-self: end;
+        border-radius: 3px 3px 0 0;
+        background: var(--sage);
+      }
+      .usage-week-label,
+      .usage-week-count {
+        color: var(--ink-soft);
+        font-size: 0.68rem;
+        line-height: 1.2;
+      }
+      .usage-recent-list {
+        display: grid;
+        gap: 9px;
+      }
+      .usage-recent-item {
+        display: grid;
+        grid-template-columns: minmax(120px, 1fr) minmax(90px, 0.7fr) auto;
+        gap: 10px;
+        align-items: baseline;
+        font-size: 0.84rem;
+      }
+      .usage-recent-name {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .usage-recent-scene,
+      .usage-recent-date {
+        color: var(--ink-soft);
+      }
+      .usage-footnote {
+        margin: 18px 0 0;
+        color: var(--ink-soft);
+        font-size: 0.78rem;
+      }
+      .usage-update-actions {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 12px;
+      }
+      .usage-update-modal .addform {
+        max-width: none;
+      }
+      .usage-update-modal .formgrid {
+        grid-template-columns: 1fr;
+      }
+      .usage-update-modal input[type="password"],
+      .usage-update-modal input[type="number"],
+      .usage-update-modal input[type="date"] {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 0.93rem;
+      }
+      .usage-update-modal details {
+        margin-top: 4px;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 10px;
+      }
+      .usage-update-modal details summary {
+        cursor: pointer;
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .usage-update-modal details .formgrid {
+        margin-top: 10px;
+      }
+      .usage-update-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .usage-update-error {
+        min-height: 20px;
+        color: var(--danger);
+        font-size: 0.82rem;
+        margin-top: 10px;
+      }
+      @media (max-width: 780px) {
+        .usage-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .usage-scene-row {
+          grid-template-columns: minmax(100px, 150px) 1fr 30px;
+        }
+        .usage-recent-item {
+          grid-template-columns: 1fr auto;
+        }
+        .usage-recent-scene {
+          grid-row: 2;
+        }
+      }
+      @media (max-width: 560px) {
+        .usage-grid {
+          grid-template-columns: 1fr;
+        }
+        .usage-week-chart {
+          gap: 4px;
+        }
+        .usage-week-column {
+          grid-template-rows: 90px auto;
+        }
+        .usage-week-label {
+          font-size: 0.58rem;
+        }
+      }
+
+      /* ---------- Collapsible sections ---------- */
+      .disclosure {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        margin-bottom: 10px;
+        background: var(--paper-raised);
+        overflow: hidden;
+      }
+      .disclosure summary {
+        cursor: pointer;
+        padding: 14px 18px;
+        font-weight: 600;
+        font-size: 1rem;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        user-select: none;
+      }
+      .disclosure summary::-webkit-details-marker {
+        display: none;
+      }
+      .disclosure summary::marker {
+        content: "";
+      }
+      .disclosure summary::after {
+        content: "+";
+        font-family: var(--mono);
+        color: var(--tag);
+        font-size: 1.1rem;
+        margin-left: 12px;
+        flex-shrink: 0;
+      }
+      .disclosure[open] summary::after {
+        content: "\2212";
+      }
+      .disclosure summary:hover {
+        background: var(--sage-soft);
+      }
+      .disclosure-body {
+        padding: 2px 18px 18px;
+      }
+      .disclosure-body > *:first-child {
+        margin-top: 0;
+      }
+
+      /* Flow steps */
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        counter-reset: step;
+      }
+      .steps li {
+        counter-increment: step;
+        position: relative;
+        padding: 4px 0 20px 34px;
+        border-left: 1px solid var(--line);
+        margin-left: 11px;
+      }
+      .steps li:last-child {
+        border-left-color: transparent;
+        padding-bottom: 0;
+      }
+      .steps li::before {
+        content: counter(step);
+        position: absolute;
+        left: -11px;
+        top: 2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .steps h4 {
+        margin: 0 0 4px;
+        font-size: 0.98rem;
+      }
+      .steps p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.93rem;
+        line-height: 1.55;
+      }
+
+      .example-block {
+        background: var(--sage-soft);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        margin-top: 18px;
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+      .example-block .lbl {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--sage);
+        display: block;
+        margin-bottom: 10px;
+      }
+      .example-block ol {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .example-block li {
+        margin-bottom: 8px;
+      }
+
+      .resetbtn,
+      .primarybtn,
+      .ghostbtn {
+        font-size: 0.85rem;
+        padding: 9px 14px;
+        border-radius: var(--radius);
+        cursor: pointer;
+        border: 1px solid var(--line);
+        background: var(--paper-raised);
+        color: var(--ink);
+      }
+      .primarybtn {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+      .primarybtn:hover {
+        background: var(--tag);
+        border-color: var(--tag);
+      }
+      .ghostbtn {
+        border-color: transparent;
+        color: var(--ink-soft);
+      }
+      .ghostbtn:hover,
+      .form-modal-close:hover {
+        background: var(--sage-soft);
+        color: var(--ink);
+      }
+
+      /* Tables */
+      table.vocab {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.93rem;
+      }
+      table.vocab th {
+        text-align: left;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--ink-soft);
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      table.vocab td {
+        padding: 11px 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+        line-height: 1.5;
+      }
+      table.vocab tr.state-row td:first-child {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      table.vocab tr.hidden {
+        display: none;
+      }
+      .example-txt {
+        color: var(--ink-soft);
+        font-style: italic;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        background: var(--tag-soft);
+        color: var(--tag);
+        border-radius: 20px;
+        padding: 4px 11px;
+        font-size: 0.8rem;
+      }
+
+      /* Cheat sheet */
+      .cheat-group ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .cheat-group li {
+        margin-bottom: 9px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .cheat-group li:last-child {
+        margin-bottom: 0;
+      }
+      .cheat-group li.hidden {
+        display: none;
+      }
+
+      form.addform {
+        background: var(--paper-raised);
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 18px;
+        margin-bottom: 22px;
+      }
+      form.addform h3 {
+        margin: 0 0 14px;
+        font-size: 0.95rem;
+      }
+      .formgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .formgrid .full {
+        grid-column: 1 / -1;
+      }
+      form.addform label {
+        display: block;
+        font-size: 0.76rem;
+        color: var(--ink-soft);
+        margin-bottom: 5px;
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      form.addform input[type="text"],
+      form.addform textarea,
+      form.addform input[type="date"],
+      form.addform select {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 0.93rem;
+      }
+      .date-field {
+        position: relative;
+      }
+      .date-field svg {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        color: var(--tag);
+        pointer-events: none;
+        transform: translateY(-50%);
+      }
+      .date-field input[type="date"] {
+        padding-left: 36px;
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] .date-field input[type="date"] {
+        color-scheme: dark;
+      }
+      .date-field input[type="date"]::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .filterbar {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+        margin-bottom: 22px;
+      }
+      .filterbar .search {
+        flex: 1;
+        margin-bottom: 0;
+      }
+      .search-clear {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ink-soft);
+        cursor: pointer;
+        padding: 0;
+      }
+      .search-clear.show {
+        display: inline-flex;
+      }
+      .search-clear:hover {
+        background: var(--sage-soft);
+        color: var(--ink);
+        transform: none;
+      }
+      .search-clear svg {
+        width: 14px;
+        height: 14px;
+      }
+      .filterbar select {
+        min-width: 190px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 0.9rem;
+      }
+      .scene-picker {
+        position: relative;
+        min-width: 190px;
+      }
+      .scene-picker-trigger {
+        width: 100%;
+        min-height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 0.9rem;
+        text-align: left;
+        cursor: pointer;
+      }
+      .scene-picker-trigger svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        transition: transform 0.16s ease;
+      }
+      .scene-picker.open .scene-picker-trigger svg {
+        transform: rotate(180deg);
+      }
+      .scene-picker-panel {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 6;
+        width: min(460px, 90vw);
+        max-height: 360px;
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper);
+        box-shadow: 0 12px 28px rgb(28 27 25 / 22%);
+      }
+      .scene-picker-panel[hidden] {
+        display: none;
+      }
+      .scene-picker-search {
+        width: 100%;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        font: 0.85rem var(--sans);
+      }
+      .scene-picker-option {
+        width: auto;
+        min-height: 38px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--ink);
+        font: 0.85rem var(--sans);
+        text-align: left;
+        cursor: pointer;
+      }
+      .scene-chip {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+      }
+      .scene-chip .scene-picker-option {
+        width: 100%;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        overflow: visible;
+        padding-right: 10px;
+        line-height: 1.25;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        transition:
+          background-color 0.16s ease,
+          border-color 0.16s ease,
+          color 0.16s ease,
+          opacity 0.16s ease,
+          transform 0.16s ease,
+          padding 0.16s ease;
+      }
+      .scene-chip:hover .scene-picker-option,
+      .scene-chip:focus-within .scene-picker-option {
+        padding-right: 56px;
+      }
+      .scene-chip-actions {
+        position: absolute;
+        top: 50%;
+        right: 7px;
+        display: flex;
+        gap: 2px;
+        opacity: 0;
+        transform: translateY(-50%);
+        transition: opacity 0.16s ease;
+        pointer-events: none;
+      }
+      .scene-chip:hover .scene-chip-actions,
+      .scene-chip:focus-within .scene-chip-actions {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .scene-chip-action {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px;
+        border: 0;
+        border-radius: 3px;
+        background: var(--paper-raised);
+        color: var(--ink-soft);
+        cursor: pointer;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .scene-chip-action:hover {
+        background: var(--sage-soft);
+        color: var(--ink);
+        transform: none;
+      }
+      .scene-chip-action.delete:hover {
+        background: #f4e1dc;
+        color: var(--danger);
+      }
+      .scene-chip-action svg {
+        width: 14px;
+        height: 14px;
+      }
+      .scene-picker-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .scene-picker-regular {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .scene-picker-all {
+        grid-column: 1 / -1;
+      }
+      .scene-picker-option:hover,
+      .scene-picker-option.selected {
+        background: var(--sage-soft);
+        border-color: var(--sage);
+        transform: none;
+      }
+      .scene-picker-group {
+        grid-column: 1 / -1;
+        margin-top: 2px;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 7px;
+      }
+      .scene-picker-group[hidden] {
+        display: none;
+      }
+      .scene-picker-group summary {
+        cursor: pointer;
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 2px 3px 6px;
+      }
+      .scene-picker-group summary::marker {
+        color: var(--tag);
+      }
+      .scene-picker-group .scene-picker-option {
+        width: 100%;
+      }
+      .scene-picker-group .scene-picker-options {
+        margin-top: 6px;
+      }
+      .scene-picker[data-required] .scene-picker-trigger {
+        background: var(--paper);
+      }
+      .checkbox-label {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink) !important;
+        font-family: var(--sans) !important;
+        font-size: 0.9rem !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+        cursor: pointer;
+      }
+      .checkbox-label input {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--tag);
+      }
+      .scene-dialog-panel {
+        width: min(100%, 400px);
+      }
+      .scene-picker-value {
+        display: none;
+      }
+      .filterbar .add-item-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .item-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--paper-raised);
+        color: var(--ink);
+        font-family: var(--mono);
+        font-size: 0.86rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      form.addform textarea {
+        resize: vertical;
+        min-height: 48px;
+      }
+
+      /* Photo input (file + paste) */
+      .photo-input-row {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+        flex-wrap: wrap;
+      }
+      .paste-zone {
+        flex: 1;
+        min-width: 180px;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 14px;
+        text-align: center;
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        cursor: text;
+        background: var(--paper);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .paste-zone:focus {
+        outline: 2px solid var(--tag);
+        outline-offset: 1px;
+      }
+      .paste-zone.has-image {
+        border-style: solid;
+        border-color: var(--sage);
+        color: var(--sage);
+      }
+      .photo-preview {
+        width: 54px;
+        height: 54px;
+        border-radius: var(--radius);
+        overflow: hidden;
+        flex-shrink: 0;
+        display: none;
+        background: var(--sage-soft);
+      }
+      .photo-preview.show {
+        display: block;
+      }
+      .photo-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      /* Glossary */
+      .glossary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 14px;
+        margin-top: 4px;
+      }
+      .g-item {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: var(--paper-raised);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .g-item.hidden {
+        display: none;
+      }
+      .g-thumb {
+        aspect-ratio: 1/1;
+        background: var(--sage-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .g-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .g-thumb.clickable {
+        cursor: zoom-in;
+      }
+      .g-thumb .noimg {
+        color: var(--sage);
+        font-size: 0.7rem;
+        font-family: var(--mono);
+        text-align: center;
+        padding: 8px;
+      }
+      .g-name {
+        padding: 10px 10px 3px;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .g-scene {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px 8px;
+        color: var(--tag);
+        font-family: var(--sans);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .g-scene svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .g-note {
+        padding: 0 10px 8px;
+        font-size: 0.83rem;
+        color: var(--ink-soft);
+        line-height: 1.5;
+      }
+      .g-overflow {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 28px;
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 50%;
+        background: rgb(28 27 25 / 72%);
+        color: #faf8f4;
+        cursor: pointer;
+        padding: 0;
+        z-index: 2;
+      }
+      .g-overflow svg {
+        width: 15px;
+        height: 15px;
+      }
+      .g-overflow:hover {
+        background: var(--ink);
+      }
+      .g-card-menu {
+        position: absolute;
+        top: 44px;
+        right: 10px;
+        z-index: 4;
+        min-width: 150px;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        box-shadow: 0 12px 28px rgb(28 27 25 / 22%);
+      }
+      .g-card-menu[hidden] {
+        display: none;
+      }
+      .g-card-menu button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        border-radius: var(--radius);
+        background: none;
+        color: var(--ink);
+        padding: 9px 10px;
+        text-align: left;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+      .g-card-menu button:hover {
+        background: var(--sage-soft);
+        transform: none;
+      }
+      .g-card-menu button svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+      .g-card-menu .delete-action {
+        color: var(--danger);
+      }
+      .g-card-menu .delete-action:hover {
+        background: #f4e1dc;
+      }
+      .g-card-menu .cancel-action {
+        border-top: 1px solid var(--line);
+        margin-top: 4px;
+        padding-top: 10px;
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        background: rgb(28 27 25 / 82%);
+      }
+      .lightbox[hidden] {
+        display: none;
+      }
+      .lightbox img {
+        max-width: min(100%, 1100px);
+        max-height: calc(100vh - 56px);
+        object-fit: contain;
+        border: 1px solid rgb(250 248 244 / 30%);
+        background: var(--paper);
+      }
+      .lightbox-close {
+        position: absolute;
+        top: 18px;
+        right: 22px;
+        border: 1px solid rgb(250 248 244 / 45%);
+        background: rgb(28 27 25 / 70%);
+        color: #faf8f4;
+        font-size: 1.5rem;
+        line-height: 1;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      .form-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgb(28 27 25 / 56%);
+      }
+      .form-modal[hidden] {
+        display: none;
+      }
+      .form-modal-panel {
+        width: min(100%, 620px);
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: 0 18px 50px rgb(28 27 25 / 22%);
+      }
+      .form-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 18px 0;
+      }
+      .form-modal-header h2 {
+        margin: 0;
+        font-size: 1.05rem;
+      }
+      .form-modal-close {
+        border: 0;
+        background: none;
+        color: var(--ink-soft);
+        font-size: 1.5rem;
+        line-height: 1;
+        padding: 3px 6px;
+        cursor: pointer;
+      }
+      .form-modal .addform {
+        margin: 0;
+        padding-top: 14px;
+        border: 0;
+        background: transparent;
+      }
+      .delete-confirm-panel {
+        width: min(100%, 380px);
+        padding: 24px;
+        text-align: center;
+      }
+      .delete-confirm-icon {
+        width: 52px;
+        height: 52px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        background: rgb(168 67 47 / 16%);
+        color: var(--danger);
+      }
+      .delete-confirm-icon svg {
+        width: 24px;
+        height: 24px;
+      }
+      .delete-confirm-panel h2 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+      .delete-confirm-panel p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+      .delete-confirm-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+      .delete-confirm-actions button {
+        min-width: 108px;
+      }
+      .dangerbtn {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #fff;
+      }
+      .dangerbtn:hover {
+        background: #8f3727;
+        border-color: #8f3727;
+      }
+      .field-hint {
+        color: var(--ink-soft);
+        font-family: var(--sans);
+        font-size: 0.72rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .edit-photo-panel {
+        border-top: 1px dashed var(--line);
+        padding-top: 14px;
+      }
+      .edit-photo-panel .photo-input-row {
+        flex-direction: column;
+      }
+      .edit-photo-panel .paste-zone {
+        min-width: 0;
+        padding: 12px;
+      }
+      .theme-toggle {
+        width: 34px;
+        height: 34px;
+        margin: 0 10px 16px auto;
+        padding: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .theme-toggle svg {
+        width: 17px;
+        height: 17px;
+      }
+      @media (max-width: 560px) {
+        .filterbar {
+          flex-direction: column;
+        }
+        .filterbar select {
+          min-width: 0;
+          width: 100%;
+        }
+        .filterbar .scene-picker {
+          min-width: 0;
+          width: 100%;
+        }
+        .item-count {
+          min-width: 0;
+          flex: 1;
+        }
+        .lightbox {
+          padding: 18px;
+        }
+        .lightbox img {
+          max-height: calc(100vh - 36px);
+        }
+        .filterbar .add-item-btn {
+          width: 100%;
+        }
+      }
+
+      .empty-note {
+        color: var(--ink-soft);
+        font-size: 0.92rem;
+        font-style: italic;
+        padding: 10px 0;
+      }
+      .status-msg {
+        font-size: 0.85rem;
+        padding: 10px 14px;
+        border-radius: var(--radius);
+        margin-bottom: 14px;
+        display: none;
+        line-height: 1.5;
+      }
+      .status-msg.show {
+        display: block;
+      }
+      .status-msg.ok {
+        background: var(--sage-soft);
+        color: var(--sage);
+      }
+      .status-msg.err {
+        background: #f4e1dc;
+        color: var(--danger);
+      }
+
+      ul.plain {
+        padding-left: 18px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin: 0;
+      }
+      ul.plain li {
+        margin-bottom: 10px;
+      }
+      ul.plain li:last-child {
+        margin-bottom: 0;
+      }
+      .snowfall {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .snowfall svg {
+        position: absolute;
+        top: -24px;
+        left: var(--snow-x);
+        width: var(--snow-size);
+        height: var(--snow-size);
+        color: var(--snow-color);
+        opacity: 0.6;
+        animation: snowfall-drift var(--snow-duration) linear var(--snow-delay)
+          infinite;
+      }
+      @keyframes snowfall-drift {
+        from {
+          transform: translate3d(0, -4vh, 0) rotate(0deg);
+        }
+        to {
+          transform: translate3d(var(--snow-drift), 110vh, 0) rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .snowfall {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <button
+        type="button"
+        id="sidebarToggle"
+        class="sidebar-toggle"
+        aria-label="Hide sidebar"
+        title="Hide sidebar"
+        aria-expanded="true"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m15 6-6 6 6 6" />
+        </svg>
+      </button>
+      <div
+        id="sidebarOnboarding"
+        class="sidebar-onboarding"
+        role="status"
+        hidden
+      >
+        <span>Click here to show or hide the sidebar</span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M5 5c5 0 9 4 9 9v5" />
+          <path d="m10 16 4 4 4-4" />
+        </svg>
+      </div>
+      <aside class="sidebar">
+        <button
+          type="button"
+          id="themeToggle"
+          class="ghostbtn theme-toggle"
+          aria-label="Switch to dark mode"
+          title="Switch to dark mode"
+        ></button>
+        <div class="brand"><span class="dot"></span>Scene Narration</div>
+        <div class="brand-sub">Reference &amp; working log</div>
+        <nav id="nav"></nav>
+      </aside>
+      <main id="main"></main>
+    </div>
+
+    <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+    <script>
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const snowfall = document.getElementById("snowfall");
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const flakePath =
+          "M12 2v20M3.34 6.5l17.32 11M3.34 17.5l17.32-11M9 5l3 3 3-3M9 19l3-3 3 3M4.6 9.5l4.1-.1 1-3.8M19.4 14.5l-4.1.1-1 3.8M4.6 14.5l4.1.1 1 3.8M19.4 9.5l-4.1-.1-1-3.8";
+
+        for (let i = 0; i < 24; i += 1) {
+          const flake = document.createElementNS(svgNamespace, "svg");
+          const path = document.createElementNS(svgNamespace, "path");
+          const duration = 12 + Math.random() * 14;
+          flake.setAttribute("viewBox", "0 0 24 24");
+          flake.setAttribute("fill", "none");
+          flake.setAttribute("stroke", "currentColor");
+          flake.setAttribute("stroke-width", "1.5");
+          flake.setAttribute("stroke-linecap", "round");
+          flake.style.setProperty("--snow-x", `${Math.random() * 100}vw`);
+          flake.style.setProperty("--snow-size", `${10 + Math.random() * 12}px`);
+          flake.style.setProperty("--snow-duration", `${duration}s`);
+          flake.style.setProperty("--snow-delay", `${-Math.random() * duration}s`);
+          flake.style.setProperty("--snow-drift", `${Math.random() * 140 - 70}px`);
+          path.setAttribute("d", flakePath);
+          flake.append(path);
+          snowfall.append(flake);
+        }
+      }
+    </script>
+    <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+      /* ====================================================================
+   Supabase project connection
+   ==================================================================== */
+      const SUPABASE_URL = "https://tplyfgxhwlkbxlzwxmbu.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "sb_publishable_sgfPkQTofiGigIbm9gVjRg_gQSmu617";
+      const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const themeToggle = document.getElementById("themeToggle");
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      const sidebarOnboarding = document.getElementById("sidebarOnboarding");
+      const sidebarOnboardingDismissed =
+        localStorage.getItem("scene-sidebar-onboarding-dismissed") === "true";
+      const sidebarCollapsed =
+        localStorage.getItem("scene-sidebar-collapsed") === "true";
+      const initialTheme = localStorage.getItem("scene-theme") || "light";
+      document.documentElement.dataset.theme = initialTheme;
+
+      function updateSidebarToggle() {
+        const collapsed = document.body.classList.contains("sidebar-collapsed");
+        sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+        sidebarToggle.setAttribute(
+          "aria-label",
+          collapsed ? "Show sidebar" : "Hide sidebar",
+        );
+        sidebarToggle.title = collapsed ? "Show sidebar" : "Hide sidebar";
+        sidebarToggle.innerHTML = collapsed
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>';
+      }
+
+      if (sidebarCollapsed) document.body.classList.add("sidebar-collapsed");
+      if (!sidebarOnboardingDismissed) sidebarOnboarding.hidden = false;
+      updateSidebarToggle();
+      sidebarToggle.onclick = () => {
+        localStorage.setItem("scene-sidebar-onboarding-dismissed", "true");
+        sidebarOnboarding.hidden = true;
+        document.body.classList.toggle("sidebar-collapsed");
+        const collapsed = document.body.classList.contains("sidebar-collapsed");
+        localStorage.setItem("scene-sidebar-collapsed", String(collapsed));
+        updateSidebarToggle();
+      };
+
+      function updateThemeToggle() {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+        themeToggle.innerHTML = isDark
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>';
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.title = label;
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+      }
+
+      themeToggle.onclick = () => {
+        const nextTheme =
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        localStorage.setItem("scene-theme", nextTheme);
+        updateThemeToggle();
+      };
+      updateThemeToggle();
+
+      /* ============== DATA ============== */
+
+      const COREFLOW = {
+        core: "Name the item → say “here” → click/mark it. Always describe FIRST, then click. Keep “here” immediately next to each marker, even for grouped mentions (“multiple utensils standing upright here”).",
+        steps: [
+          ["Environment type", "Kitchen, bedroom, living room, bathroom, etc."],
+          [
+            "Robot's overall position",
+            "Relative to a named landmark, including if it's standing angled toward more than one thing.",
+          ],
+          ["Both grippers", "State + estimated distance to nearest object."],
+          [
+            "Intention",
+            "Surmised only after watching the full clip start to end, placed right after the gripper description. Must be grounded in visible clues (e.g. gripper trajectory), not guessed cold.",
+          ],
+          [
+            "Objects of interest",
+            "What's in front of / being interacted with by the robot. Heaviest detail goes here.",
+          ],
+          [
+            "Unusual / out-of-place objects",
+            "Weird states, disarray, things the robot might interact with later.",
+          ],
+          [
+            "Area-by-area sweep",
+            "Everything else in the scene. Finish one area before moving to another — don't jump back and forth.",
+          ],
+        ],
+        example: [
+          ["Environment", "\u201CThis is a kitchen scene.\u201D"],
+          [
+            "Robot's position",
+            "\u201CThe robot is standing angled in front of the wooden finish countertop and the white marbled countertop, in front of the closed dishwasher door here.\u201D",
+          ],
+          [
+            "Grippers",
+            "\u201CThe left gripper is partially extended here, about 15 centimeters from the countertop edge. The right gripper is fully extended and touching the underneath of a white plate here.\u201D",
+          ],
+          [
+            "Intention",
+            "\u201CWith that, we can surmise that the robot's intention is to pick up the white plate.\u201D",
+          ],
+          [
+            "Objects of interest",
+            "\u201CIn front of the robot, on the white marbled countertop, we can see a stack of plates here, with the top plate slightly rotated.\u201D",
+          ],
+          [
+            "Unusual objects",
+            "\u201CTo the left, on the wooden finish countertop, we can see a cutting board sticking out at the edge of the counter here.\u201D",
+          ],
+          [
+            "Area sweep",
+            "\u201CMoving to the left side of the kitchen, we can see the sink here, with a faucet above it here, and to the right of the sink a dish rack with several plates stacked into it here.\u201D",
+          ],
+        ],
+      };
+
+      const VOCAB = {
+        general: [
+          [
+            "Upright",
+            "Standing on its base",
+            "\u201CAn upright bottle of ketchup here.\u201D",
+          ],
+          [
+            "Lying / lying flat",
+            "Resting on its side or flat against the surface",
+            "\u201CA spoon lying flat on the counter here.\u201D",
+          ],
+          [
+            "Sideways positioned",
+            "Resting on its side rather than its base or face (plates, mugs, bowls)",
+            "\u201CA plate in a sideways position here, leaning against the dish rack.\u201D",
+          ],
+          [
+            "Face up",
+            "Open/top side facing up",
+            "\u201CA face-up mixing bowl here, empty inside.\u201D",
+          ],
+          [
+            "Face down / inverted",
+            "Open/top side facing down",
+            "\u201CAn upside-down white mug placed here.\u201D",
+          ],
+          [
+            "Slightly rotated",
+            "Not square with the surface, tilted a bit",
+            "\u201CA slightly rotated cutting board here.\u201D",
+          ],
+          [
+            "Fully rotated",
+            "Turned a significant amount from expected orientation",
+            "\u201CA fully rotated placemat here.\u201D",
+          ],
+          [
+            "Protruding / sticking out",
+            "Part extends past an edge or opening",
+            "\u201CA cutting board sticking out at the edge of the counter here.\u201D",
+          ],
+          [
+            "Leaning against",
+            "Resting at an angle, supported by another object",
+            "\u201CA patterned pillow leaning against the headboard here.\u201D",
+          ],
+          [
+            "Propped against",
+            "Set at an angle, supported upright",
+            "\u201CA broom propped against the wall here.\u201D",
+          ],
+          [
+            "Tucked under",
+            "Edge pushed under another object",
+            "\u201CA blanket tucked under the mattress here.\u201D",
+          ],
+          [
+            "Stacked",
+            "Piled on top of each other",
+            "\u201CA stack of yellow and white plates here.\u201D",
+          ],
+          [
+            "Nested",
+            "Smaller items placed inside larger ones of the same kind",
+            "\u201CNested mixing bowls here.\u201D",
+          ],
+          [
+            "Overlapping",
+            "Partially covering another item",
+            "\u201CTwo overlapping dish towels here.\u201D",
+          ],
+          [
+            "Scattered / strewn",
+            "Spread around without order",
+            "\u201CUtensils scattered across the counter here.\u201D",
+          ],
+          [
+            "Clustered / grouped",
+            "Several items close together, treated as one group",
+            "\u201CA cluster of spice jars here.\u201D",
+          ],
+          [
+            "In disarray",
+            "Messy, not in expected/tidy configuration",
+            "\u201CBooks in disarray on the shelf here.\u201D",
+          ],
+          [
+            "Neatly placed / orderly",
+            "Tidy, expected configuration",
+            "\u201CShoes neatly placed in the rack here.\u201D",
+          ],
+          [
+            "Crooked",
+            "Not aligned straight",
+            "\u201CA crooked picture frame here.\u201D",
+          ],
+          [
+            "Centered",
+            "Positioned in the middle of a surface",
+            "\u201CA fruit bowl centered on the table here.\u201D",
+          ],
+          [
+            "Off-center",
+            "Not in the middle, shifted to one side",
+            "\u201CAn off-center vase here.\u201D",
+          ],
+          [
+            "Flush against",
+            "Directly touching, no gap",
+            "\u201CA drawer sitting flush against the counter edge here.\u201D",
+          ],
+          [
+            "Angled",
+            "Positioned at a diagonal relative to surface/landmark",
+            "\u201CA chair angled toward the table here.\u201D",
+          ],
+          [
+            "Right side up vs. on its side",
+            "Distinguish footwear/objects that rest two ways",
+            "\u201COne shoe is right side up here; the other is on its side, revealing its white sole, here.\u201D",
+          ],
+        ],
+        gripper: [
+          [
+            "Home position",
+            "Resting in its default/neutral position",
+            "\u201CThe left gripper is in its home position here.\u201D",
+          ],
+          [
+            "Partially extended",
+            "Reaching out, but not fully",
+            "\u201CThe right gripper is partially extended, about 10cm from the plate here.\u201D",
+          ],
+          [
+            "Fully extended",
+            "Reached all the way toward a target",
+            "\u201CThe right gripper is fully extended and touching the underneath of the plate here.\u201D",
+          ],
+          [
+            "In contact with",
+            "Touching an object but not gripping it",
+            "\u201CThe left gripper is in contact with the left side of the towel here.\u201D",
+          ],
+          [
+            "Grasping / holding",
+            "Actively holding an object",
+            "\u201CThe right gripper is grasping the handle of the mug here.\u201D",
+          ],
+          [
+            "Pointing toward / downward",
+            "Orientation of the gripper, not yet touching anything",
+            "\u201CThe right gripper is pointing downward toward the pillow here.\u201D",
+          ],
+          ["Raised upward/downward", "\u2014", "\u2014"],
+        ],
+        fabric: [
+          ["Folded", "Neatly folded", "\u201CA folded blue towel here.\u201D"],
+          [
+            "Unfolded",
+            "Not folded, spread out but not crumpled",
+            "\u201CAn unfolded gray blanket here.\u201D",
+          ],
+          [
+            "Crumpled",
+            "Balled up / messily bunched",
+            "\u201CA crumpled yellow shirt on the floor here.\u201D",
+          ],
+          [
+            "Partially folded",
+            "Some folds done, not complete",
+            "\u201CA partially folded pillowcase here.\u201D",
+          ],
+          [
+            "Partially crumpled",
+            "Somewhat bunched but not fully balled up",
+            "\u201CA partially crumpled shirt lying on the floor here.\u201D",
+          ],
+          [
+            "Laid flat",
+            "Spread out flat with no folds or bunching",
+            "\u201CA shirt laid flat on the bed here.\u201D",
+          ],
+          [
+            "Properly laid / tucked",
+            "Fully smoothed out and tucked in",
+            "\u201CA blanket neatly placed on the bed with its sides tucked under here.\u201D",
+          ],
+          [
+            "Hanging",
+            "Draped over an edge or hanger",
+            "\u201CA jacket hanging off the bottom right of the bed here.\u201D",
+          ],
+          [
+            "Has wrinkles",
+            "Visible creasing without being fully crumpled",
+            "\u201CA pillow with visible wrinkles on it here.\u201D",
+          ],
+        ],
+        storage: [
+          [
+            "Closed",
+            "Fully shut",
+            "\u201CA fully closed dishwasher door here.\u201D",
+          ],
+          [
+            "Open",
+            "Fully open",
+            "\u201CA fully open wardrobe door here.\u201D",
+          ],
+          [
+            "Partially open",
+            "Cracked open, not all the way",
+            "\u201CA partially open nightstand drawer here.\u201D",
+          ],
+          [
+            "Slightly pulled out",
+            "Drawer is out a bit but not fully open",
+            "\u201CA slightly pulled-out top drawer here.\u201D",
+          ],
+          [
+            "Ajar / cracked open",
+            "Lid or door open just slightly",
+            "\u201CA wipes container with its lid ajar here.\u201D",
+          ],
+          [
+            "Contents protruding",
+            "Something inside is visibly poking out",
+            "\u201CA wipes sheet protruding from the open container here.\u201D",
+          ],
+          [
+            "Empty",
+            "Nothing visible inside \u2014 keep description brief",
+            "\u201CAn empty shelf here.\u201D",
+          ],
+          [
+            "Open at an estimated angle",
+            "Useful when degree of opening matters",
+            "\u201CA door opened at roughly a 45-degree angle here.\u201D",
+          ],
+        ],
+      };
+
+      const WORKED_EXAMPLE = {
+        text: "\u201CThis is a kitchen scene. The robot is standing on the floor, angled between the wooden finish countertop and the white marbled countertop, in front of the closed dishwasher door here. Above it is the countertop here. Both grippers are in their home position here and here. Moving to the countertop, we can see a coffee maker here, and to the right of it a potted plant here. Above the coffee maker is a pair of closed upper cabinets here. To the right of the coffee maker, on the surface of the wooden finish countertop, we can see a brown spatula here, and to the left of it a gray measuring cup here, and to the left of that a green cutting board fully laid flat here.\u201D",
+        note: "Environment stated first, robot's angled position named explicitly, both grippers get home-position + marker, surface is named specifically (\u201Cwooden finish countertop\u201D), and every item includes state + \u201Chere.\u201D",
+      };
+
+      const CHEATSHEET = [
+        [
+          "Bedroom",
+          [
+            "This is a bedroom scene. The robot is standing in front of the center right of the bed here.",
+            "The robot is standing on the bottom right side of a partially crumpled shirt lying on the floor here.",
+            "We can see a blanket neatly placed on the bed with its sides tucked under here.",
+            "On top of the bed, we can see a blue ribbed pillow leaning against a light blue pillow here, which is in turn leaning against the headboard here.",
+            "To the left of the bed, there is a nightstand here, with its top drawer partially open here.",
+            "There is a wardrobe here with its left door fully closed here and its right door fully open here.",
+            "On the middle shelf of the wardrobe, there is a single black shoe lying on its side here.",
+            "In front of the wardrobe, on the floor, there is a laundry basket here containing a folded white shirt here, a crumpled black shirt here, and a pair of beige sandals here.",
+            "There is a dresser here with all three drawers on the left fully closed here, here, and here.",
+            "On the surface of the dresser, there is a cloth folded here, and to the right of it a small storage box here with its lid open.",
+            "There is a pair of sandals on the floor here \u2014 one lying right side up, the other on its side revealing its white sole.",
+          ],
+        ],
+        [
+          "Kitchen",
+          [
+            "This is a kitchen scene. The robot is standing angled in front of the wooden finish countertop here and the white marbled countertop here.",
+            "On the countertop, we can see a coffee maker here, and to the right of it a potted plant here.",
+            "There is a stack of yellow and white plates here on top of the microwave oven.",
+            "To the right of the stove, there is a small counter here with several spice jars standing upright here and here.",
+            "Below the stove, there is a fully closed oven door here, and on the bottom right burner there is a black frying pan here.",
+            "There is a single basin sink here, with a faucet above it here, and a dish rack to the left of it here.",
+            "There is a three-tier drawer here, here, and here, all fully closed, to the right of the dishwasher.",
+            "The refrigerator here has its top door fully closed and its bottom door fully closed.",
+            "On the wooden finish countertop, there is a green cutting board fully laid flat here, a gray measuring cup here, and a brown spatula lying flat here.",
+            "There is a revolving spice container lying on the countertop here, containing salt and pepper jars.",
+            "There is a plastic liner inserted into the trash bin here, protruding a few inches from its rim.",
+          ],
+        ],
+        [
+          "Living Room",
+          [
+            "This is a living room scene. The robot is standing in front of the center of the coffee table here.",
+            "On the coffee table, there is a remote control lying flat here, and to the left of it a stack of magazines here.",
+            "There is a couch here, with a throw pillow leaning against the left armrest here and another throw pillow leaning against the right armrest here.",
+            "There is a folded throw blanket draped over the back of the couch here.",
+            "To the right of the couch, there is a bookshelf here with several books in disarray on the middle shelf here.",
+            "There is a TV stand here, with the television centered on top of it here.",
+            "On the floor in front of the couch, there is a pair of shoes lying crooked here.",
+          ],
+        ],
+        [
+          "Bathroom",
+          [
+            "This is a bathroom scene. The robot is standing in front of the sink counter here.",
+            "There is a single basin sink here, with a faucet above it here.",
+            "To the right of the sink, there is an upright toothbrush holder here with two toothbrushes standing upright in it here.",
+            "There is a soap dispenser here on the left side of the sink counter.",
+            "There is a towel hanging on a rack here to the right of the sink.",
+            "There is a shower here with the door fully closed here, and to the left of it a shelf with a bottle of shampoo standing upright here.",
+          ],
+        ],
+        [
+          "Countertops & surfaces",
+          [
+            "On the [name] countertop, we can see a coffee maker here.",
+            "To the right of the [item], on the same countertop, there is a potted plant here.",
+            "There is a cutting board sticking out at the edge of the countertop here.",
+            "On the surface of the countertop, starting from the left, there is a black container here, to the right of it a crumpled white towel here, and to the right of that a red bowl here.",
+            "The countertop is otherwise clear/empty here. (use only when genuinely bare, keep it brief)",
+          ],
+        ],
+        [
+          "Cabinets & drawers",
+          [
+            "Below the countertop, there is a pair of lower cabinet doors, fully closed, here.",
+            "There is a top drawer here, fully closed, a middle drawer here, fully closed, and a bottom drawer here, fully closed.",
+            "There is a drawer here that is slightly pulled out, about 2 inches.",
+            "Above the counter, there is a pair of upper cabinet doors here, fully closed.",
+          ],
+        ],
+        [
+          "Sink & faucet",
+          [
+            "There is a single basin sink here, with a faucet above it here. (verify there's only one faucet before mentioning it more than once)",
+            "Inside the sink, there is a white mug placed upside down here.",
+            "Above the sink, on the corner of the counter, there is a dish rack here with several plates stacked into it.",
+            "Below the sink, there is a closed sink base cabinet door here.",
+          ],
+        ],
+        [
+          "Stove, oven & range",
+          [
+            "There is a stove here, and below it, its oven door is fully closed here.",
+            "On the top right burner of the stove, there is a face-up saucepan here.",
+            "On the bottom right burner, there is a black frying pan here.",
+            "Above the stove, there is a range hood here.",
+          ],
+        ],
+        [
+          "Fridge",
+          [
+            "To the [left/right] of the [landmark], there is a refrigerator here, standing upright, with its door fully closed.",
+            "The refrigerator's top door is fully closed here, and its bottom door is fully closed here. (always \u201Cdoors,\u201D never \u201Cdrawers\u201D for the exterior)",
+            "The refrigerator here is a French door style, with its left door fully closed here and right door fully closed here.",
+          ],
+        ],
+        [
+          "Wardrobe & closet",
+          [
+            "There is a wardrobe here, with its left door fully closed here and its right door fully open here.",
+            "Inside the wardrobe, there are three shelves \u2014 the bottom shelf is fully empty here, the middle shelf has a single black shoe lying on its side here, and the top shelf is fully empty here.",
+            "There is an open closet cabinet here, with a mirrored sliding door open here.",
+          ],
+        ],
+        [
+          "Bed & bedding",
+          [
+            "There is a blanket neatly placed on the bed with its sides tucked under here.",
+            "There is a fabric comforter on the bed here, with a jacket hanging off the bottom right corner here.",
+            "There are two pillows on the bed here and here, both partially crumpled with visible wrinkles, leaning against the headboard here.",
+          ],
+        ],
+        [
+          "Nightstand & dresser",
+          [
+            "There is a nightstand here, partially open, with a book laid flat and fully closed inside it here.",
+            "There is a dresser here with its top left drawer fully closed here, middle drawer fully closed here, and bottom drawer fully closed here.",
+            "There is a small storage box on the dresser here, with its lid open.",
+          ],
+        ],
+        [
+          "Shelves",
+          [
+            "On the top shelf, starting from the left, there is a black container here, to the right of it a crumpled white towel here, and to the right of that a red bowl here.",
+            "There is a two-tier shoe rack here, with sandals placed neatly on it here.",
+            "On the wall-mounted shelf, there is an upright object here, slightly rotated.",
+          ],
+        ],
+        [
+          "Clothing & fabric",
+          [
+            "There is a crumpled yellow shirt on the floor here.",
+            "There is a folded blue towel here.",
+            "There is a black blouse on the bed, unfolded, here.",
+            "There is a jacket hanging off the bottom right of the bed here.",
+            "There is a partially crumpled orange dress on the floor here, slightly rotated.",
+          ],
+        ],
+        [
+          "Gripper interactions",
+          [
+            "The left gripper is in its home position here.",
+            "The right gripper is partially extended, about 10 centimeters from the plate here.",
+            "The right gripper is fully extended and touching the underneath of the plate here.",
+            "The right gripper is grasping the handle of the mug here.",
+            "The left gripper is pointing downward toward the pillow here, about 1 foot away.",
+            "With this, we can surmise that the robot's intention is to pick up the [object].",
+          ],
+        ],
+      ];
+
+      /* ============== APP SHELL ============== */
+
+      const DEFAULT_REGULAR_SCENES = [
+        "Kitchen",
+        "Bedroom",
+        "Living Room",
+        "Bathroom",
+        "Other",
+      ];
+      let GLOSSARY_SCENES = [...DEFAULT_REGULAR_SCENES];
+      const DEFAULT_SYNTHETIC_SCENES = [
+        "Synthetic",
+        "Bakery",
+        "Cafe",
+        "Dental Office",
+        "Garage",
+        "Plumbing",
+      ];
+      let GLOSSARY_SYNTHETIC_SCENES = [...DEFAULT_SYNTHETIC_SCENES];
+      const SYNTHETIC_SCENE_FILTER = "__synthetic_task__";
+      const isSyntheticSceneName = (scene) =>
+        GLOSSARY_SYNTHETIC_SCENES.some(
+          (syntheticScene) =>
+            syntheticScene.toLowerCase() === String(scene).toLowerCase(),
+        );
+      const sortSceneNames = (a, b) =>
+        String(a).localeCompare(String(b), undefined, {
+          sensitivity: "base",
+        });
+      const GLOSSARY_SCENE_OVERRIDES = {
+        "dispenser bottle": "Kitchen",
+        "hanging rails": "Bedroom",
+        "revolving spice container/rack": "Kitchen",
+        "utensil tray/organizer": "Kitchen",
+        "throw pillow": "Bedroom",
+        mittens: "Kitchen",
+        "coffee grinder": "Kitchen",
+        "round baking tray": "Kitchen",
+        "oven toaster vs. microwave": "Kitchen",
+        "wardrobe cabinet": "Bedroom",
+        "foldable clothing rack": "Bedroom",
+        "dishrack / plate organizer": "Kitchen",
+        "heat mat": "Kitchen",
+        "knife block": "Kitchen",
+        "sideways positioned dishrack": "Kitchen",
+        "tissue holder (with handle)": "Kitchen",
+        "coffee pitcher": "Kitchen",
+        "sink drain plug": "Kitchen",
+        "coffee maker": "Kitchen",
+        "pan lid": "Kitchen",
+        "spice rack / spice jars": "Kitchen",
+      };
+
+      function getGlossaryScene(item) {
+        const name = String(item.name || "")
+          .trim()
+          .toLowerCase();
+        return GLOSSARY_SCENE_OVERRIDES[name] || item.scene?.trim() || "Other";
+      }
+
+      const TABS = [
+        { id: "flow", label: "Narration Flow", n: "01" },
+        { id: "states", label: "State Vocabulary", n: "02" },
+        { id: "glossary", label: "Glossary", n: "03" },
+        { id: "usage", label: "Usage", n: "04" },
+      ];
+      const PATCH_NOTES = [
+        {
+          text: "Made the sidebar collapsible.",
+          publishedAt: "2026-11-18T01:41:58+08:00",
+        },
+        {
+          text: "Sorted scenes alphabetically.",
+          publishedAt: "2026-11-18T01:41:58+08:00",
+        },
+      ];
+
+      const nav = document.getElementById("nav");
+      const main = document.getElementById("main");
+
+      TABS.forEach((t) => {
+        const b = document.createElement("button");
+        b.className = "navbtn";
+        b.dataset.tab = t.id;
+        b.innerHTML = `<span class="n">${t.n}</span>${t.label}`;
+        b.onclick = () => switchTab(t.id);
+        nav.appendChild(b);
+      });
+
+      function switchTab(id) {
+        if ((location.hash || "").replace("#", "") === id) {
+          activateTab(id);
+        } else {
+          location.hash = id;
+        }
+      }
+
+      function activateTab(id) {
+        document.body.classList.toggle("wide-main", id === "glossary");
+        document
+          .querySelectorAll(".navbtn")
+          .forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+        document
+          .querySelectorAll("section.panel")
+          .forEach((s) => s.classList.toggle("active", s.id === "panel-" + id));
+        if (id === "usage") {
+          document.body.classList.remove("wide-main");
+          loadUsageSnapshot();
+          loadUsageLibrary();
+        }
+      }
+
+      function esc(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+
+      function scenePickerMarkup(id, label, placeholder) {
+        return `<div class="scene-picker" data-scene-picker="${id}">
+  <button type="button" class="scene-picker-trigger" aria-haspopup="listbox" aria-expanded="false">${esc(placeholder)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <input class="scene-picker-value" id="${id}"${label ? ` aria-label="${esc(label)}"` : ""}>
+  <div class="scene-picker-panel" hidden>
+    <input class="scene-picker-search" type="search" placeholder="Search scenes" aria-label="Search scenes">
+    <div class="scene-picker-options" role="listbox"></div>
+  </div>
+</div>`;
+      }
+
+      function disclosure(title, bodyHtml, open) {
+        return `<details class="disclosure"${open ? " open" : ""}>
+    <summary>${esc(title)}</summary>
+    <div class="disclosure-body">${bodyHtml}</div>
+  </details>`;
+      }
+
+      /* ---------- Build panels ---------- */
+      main.innerHTML = TABS.map(
+        (t) => `<section class="panel" id="panel-${t.id}"></section>`,
+      ).join("");
+      function panel(id) {
+        return document.getElementById("panel-" + id);
+      }
+
+      // FLOW
+      panel("flow").innerHTML = `
+  <h1 class="pagetitle">Narration Flow</h1>
+  <p class="pagedesc">The order to follow when narrating a scene, plus the core marking rule.</p>
+  <div class="card"><h3>Core Rule</h3><p>${COREFLOW.core}</p></div>
+  <ol class="steps">
+    ${COREFLOW.steps.map(([h, p]) => `<li><h4>${esc(h)}</h4><p>${esc(p)}</p></li>`).join("")}
+  </ol>
+`;
+
+      // STATES (collapsible groups)
+      function vocabTable(rows) {
+        return `<table class="vocab">
+    <tr><th>State</th><th>Meaning</th><th>Example</th></tr>
+    ${rows.map(([s, m, e]) => `<tr class="state-row" data-search="${esc((s + " " + m + " " + e).toLowerCase())}"><td>${esc(s)}</td><td>${esc(m)}</td><td class="example-txt">${e}</td></tr>`).join("")}
+  </table>`;
+      }
+      panel("states").innerHTML = `
+  <h1 class="pagetitle">State Vocabulary Reference</h1>
+  <p class="pagedesc">Search across all four groups at once, or expand the one you need.</p>
+  <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="statesSearch" placeholder="Search states, meanings, examples..."></div>
+  <div id="statesGroups">
+    ${disclosure("General position &amp; relationship", vocabTable(VOCAB.general))}
+    ${disclosure("Gripper state", vocabTable(VOCAB.gripper))}
+    ${disclosure("Fabric / clothing state", vocabTable(VOCAB.fabric))}
+    ${disclosure("Storage / container / opening state", vocabTable(VOCAB.storage))}
+  </div>
+`;
+      function renderPatchNotes() {
+        const element = document.getElementById("gPatchNotes");
+        const now = Date.now();
+        const activeNotes = PATCH_NOTES.filter((note) => {
+          const publishedAt = Date.parse(note.publishedAt);
+          return (
+            Number.isFinite(publishedAt) &&
+            now >= publishedAt &&
+            now < publishedAt + 24 * 60 * 60 * 1000
+          );
+        });
+        if (!activeNotes.length) {
+          element.classList.remove("show");
+          element.textContent = "";
+          return;
+        }
+        const updateDate = new Intl.DateTimeFormat(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        }).format(new Date(Date.parse(activeNotes[0].publishedAt)));
+        element.innerHTML = `<strong>Updates — ${updateDate}</strong>${activeNotes
+          .map(
+            (note) => `<span class="patch-note-item">${esc(note.text)}</span>`,
+          )
+          .join("")}`;
+        element.classList.add("show");
+        const nextExpiry = Math.min(
+          ...activeNotes.map(
+            (note) => Date.parse(note.publishedAt) + 24 * 60 * 60 * 1000,
+          ),
+        );
+        window.setTimeout(renderPatchNotes, nextExpiry - now + 50);
+      }
+      document.getElementById("statesSearch").addEventListener("input", (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        document
+          .querySelectorAll("#statesGroups .disclosure")
+          .forEach((det) => {
+            let any = false;
+            det.querySelectorAll("tr.state-row").forEach((row) => {
+              const match = !q || row.dataset.search.includes(q);
+              row.classList.toggle("hidden", !match);
+              if (match) any = true;
+            });
+            if (q) {
+              det.style.display = any ? "" : "none";
+              det.open = any;
+            } else {
+              det.style.display = "";
+              det.open = false;
+            }
+          });
+      });
+
+      // USAGE
+      panel("usage").innerHTML = `
+  <h1 class="pagetitle">Usage</h1>
+  <p class="pagedesc">Library and egress health overview</p>
+  <div id="usageStatus" class="status-msg"></div>
+  <div id="usageEgress" class="card"><p class="usage-loading">Loading egress info...</p></div>
+  <div id="usageOverview" class="usage-grid"><div class="card"><p class="usage-loading">Loading overview...</p></div></div>
+  <div class="card">
+    <h3>Items per scene</h3>
+    <div id="usageScenes"><p class="usage-loading">Loading scenes...</p></div>
+  </div>
+  <div class="card">
+    <h3>Items added per week</h3>
+    <div id="usageWeeks"><p class="usage-loading">Loading weekly activity...</p></div>
+  </div>
+  <div class="card">
+    <h3>Recently added</h3>
+    <div id="usageRecent"><p class="usage-loading">Loading recent items...</p></div>
+  </div>
+  <p class="usage-footnote">This page is a health check. Real usage numbers live in the Supabase dashboard; the egress bar is updated by hand.</p>
+  <div class="form-modal" id="usageUpdateModal" hidden role="dialog" aria-modal="true" aria-labelledby="usageUpdateTitle">
+    <div class="form-modal-panel usage-update-modal">
+      <div class="form-modal-header">
+        <h2 id="usageUpdateTitle">Update usage numbers</h2>
+        <button type="button" class="form-modal-close" id="usageUpdateClose" aria-label="Close update dialog">&times;</button>
+      </div>
+      <form class="addform" id="usageUpdateForm">
+        <div class="formgrid">
+          <div class="full">
+            <label for="usageAccessCode">Access code</label>
+            <input type="password" id="usageAccessCode" autocomplete="off" required>
+          </div>
+          <div class="full">
+            <label for="usageUsedGb">Used so far (GB)</label>
+            <input type="number" id="usageUsedGb" step="0.01" min="0" required>
+          </div>
+        </div>
+        <details id="usageCycleDetails">
+          <summary>New billing cycle</summary>
+          <div class="formgrid">
+            <div class="full">
+              <label for="usageCycleStart">Cycle start date</label>
+              <input type="date" id="usageCycleStart">
+            </div>
+            <div class="full">
+              <label for="usageCycleEnd">Cycle end date</label>
+              <input type="date" id="usageCycleEnd">
+            </div>
+            <div class="full">
+              <label for="usageQuotaGb">Quota (GB)</label>
+              <input type="number" id="usageQuotaGb" step="0.01" min="0">
+            </div>
+          </div>
+        </details>
+        <div id="usageUpdateError" class="usage-update-error" role="alert"></div>
+        <div class="usage-update-modal-actions">
+          <button type="button" class="ghostbtn" id="usageUpdateCancel">Cancel</button>
+          <button type="submit" class="primarybtn" id="usageUpdateSave">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+`;
+
+      // GLOSSARY
+      panel("glossary").innerHTML = `
+  <h1 class="pagetitle">Glossary</h1>
+  <p class="pagedesc">List of items we see on narration episodes</p>
+  <div class="patch-notes" id="gPatchNotes" aria-live="polite"></div>
+  <div id="gStatus" class="status-msg"></div>
+  <div class="filterbar glossary-toolbar">
+    <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="gSearch" placeholder="Search names and notes..."><button type="button" id="gSearchClear" class="search-clear" aria-label="Clear glossary search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    ${scenePickerMarkup("gSceneFilter", "Filter glossary by scene", "All scenes")}
+    <button type="button" id="gAddItemBtn" class="primarybtn add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add item</button>
+    <button type="button" id="gAddSceneBtn" class="ghostbtn add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New scene</button>
+    <span class="item-count" id="gItemCount" aria-live="polite" aria-label="Visible glossary item count">0</span>
+  </div>
+  <div class="glossary-grid" id="gGrid"></div>
+  <div class="form-modal" id="gFormModal" hidden role="dialog" aria-modal="true" aria-labelledby="gFormTitle">
+    <div class="form-modal-panel">
+      <div class="form-modal-header">
+        <h2 id="gFormTitle">Add glossary item</h2>
+        <button type="button" class="form-modal-close" id="gFormClose" aria-label="Close add item form">&times;</button>
+      </div>
+      <form class="addform" id="gForm">
+        <div class="formgrid">
+          <div class="full"><label>Name</label><input type="text" id="gName" placeholder="e.g. revolving spice rack" required></div>
+          <div class="full"><label for="gScene">Where it can be found</label>${scenePickerMarkup("gScene", "Where it can be found", "Select a scene")}</div>
+          <div class="full">
+            <label>Photo (optional)</label>
+            <div class="photo-input-row">
+              <input type="file" id="gPhoto" accept="image/*">
+              <div class="paste-zone" id="gPasteZone" tabindex="0">Click here, then paste (Ctrl/Cmd+V) a screenshot</div>
+              <div class="photo-preview" id="gPhotoPreview"><img id="gPhotoPreviewImg" alt=""></div>
+            </div>
+          </div>
+          <div class="full"><label>Note</label><textarea id="gNote" placeholder="Where you usually see it, how to tell it apart, etc."></textarea></div>
+        </div>
+        <button type="submit" class="primarybtn">Add item</button>
+      </form>
+    </div>
+  </div>
+  <div class="form-modal" id="gSceneModal" hidden role="dialog" aria-modal="true" aria-labelledby="gSceneTitle">
+    <div class="form-modal-panel">
+      <div class="form-modal-header">
+        <h2 id="gSceneTitle">Add a scene</h2>
+        <button type="button" class="form-modal-close" id="gSceneClose" aria-label="Close add scene form">&times;</button>
+      </div>
+      <form class="addform" id="gSceneForm">
+        <div class="formgrid">
+          <div class="full"><label for="gNewSceneName">Scene name</label><input type="text" id="gNewSceneName" placeholder="e.g. Garage" required></div>
+          <div class="full"><label class="checkbox-label"><input type="checkbox" id="gNewSceneSynthetic"> Synthetic scene</label><p class="field-hint">Synthetic scenes appear inside the Synthetic Task group.</p></div>
+        </div>
+        <button type="submit" class="primarybtn">Add scene</button>
+      </form>
+    </div>
+  </div>
+  <div class="form-modal" id="gSceneEditModal" hidden role="dialog" aria-modal="true" aria-labelledby="gSceneEditTitle">
+    <div class="form-modal-panel scene-dialog-panel">
+      <div class="form-modal-header">
+        <h2 id="gSceneEditTitle">Edit scene</h2>
+        <button type="button" class="form-modal-close" id="gSceneEditClose" aria-label="Close edit scene form">&times;</button>
+      </div>
+      <form class="addform" id="gSceneEditForm">
+        <input type="hidden" id="gSceneEditOriginal">
+        <div class="formgrid">
+          <div class="full"><label for="gSceneEditName">Scene name</label><input type="text" id="gSceneEditName" required></div>
+        </div>
+        <button type="submit" class="primarybtn">Save changes</button>
+      </form>
+    </div>
+  </div>
+  <div class="form-modal" id="gSceneDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="gSceneDeleteTitle">
+    <div class="form-modal-panel delete-confirm-panel">
+      <div class="delete-confirm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+      <h2 id="gSceneDeleteTitle">Delete this scene?</h2>
+      <p id="gSceneDeleteMessage">This scene will be removed from the scene list.</p>
+      <div class="delete-confirm-actions">
+        <button type="button" class="ghostbtn" id="gSceneDeleteCancel">Cancel</button>
+        <button type="button" class="primarybtn dangerbtn" id="gSceneDeleteConfirm">Delete</button>
+      </div>
+    </div>
+  </div>
+  <div class="form-modal" id="gEditModal" hidden role="dialog" aria-modal="true" aria-labelledby="gEditTitle">
+    <div class="form-modal-panel">
+      <div class="form-modal-header">
+        <h2 id="gEditTitle">Edit glossary item</h2>
+        <button type="button" class="form-modal-close" id="gEditClose" aria-label="Close edit item form">&times;</button>
+      </div>
+      <form class="addform" id="gEditForm">
+        <input type="hidden" id="gEditId">
+        <div class="formgrid">
+          <div class="full"><label for="gEditName">Name</label><input type="text" id="gEditName" required></div>
+          <div class="full"><label for="gEditScene">Where it can be found</label>${scenePickerMarkup("gEditScene", "Where it can be found", "Select a scene")}</div>
+          <div class="full"><label for="gEditNote">Note</label><textarea id="gEditNote" placeholder="Where you usually see it, how to tell it apart, etc."></textarea></div>
+          <div class="full edit-photo-panel">
+            <label>Replace photo <span class="field-hint">Optional</span></label>
+            <div class="photo-input-row">
+              <input type="file" id="gEditPhoto" accept="image/*">
+              <div class="paste-zone" id="gEditPasteZone" tabindex="0">Choose a file or click here and paste an image</div>
+              <div class="photo-preview" id="gEditPhotoPreview"><img id="gEditPhotoPreviewImg" alt=""></div>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="primarybtn">Save changes</button>
+      </form>
+    </div>
+  </div>
+  <div class="form-modal" id="gDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="gDeleteTitle">
+    <div class="form-modal-panel delete-confirm-panel">
+      <div class="delete-confirm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+      <h2 id="gDeleteTitle">Delete this item?</h2>
+      <p id="gDeleteMessage">This item will be removed from the glossary. This action cannot be undone.</p>
+      <div class="delete-confirm-actions">
+        <button type="button" class="ghostbtn" id="gDeleteCancel">Cancel</button>
+        <button type="button" class="primarybtn dangerbtn" id="gDeleteConfirm">Delete</button>
+      </div>
+    </div>
+  </div>
+  <div class="lightbox" id="gLightbox" hidden role="dialog" aria-modal="true" aria-label="Glossary image viewer">
+    <button type="button" class="lightbox-close" id="gLightboxClose" aria-label="Close image viewer">&times;</button>
+    <img id="gLightboxImg" alt="">
+  </div>
+`;
+      renderPatchNotes();
+
+      /* ============== SUPABASE WIRING ============== */
+
+      let glossaryDocs = [];
+
+      function showStatus(elId, msg, ok) {
+        const el = document.getElementById(elId);
+        el.textContent = msg;
+        el.className = "status-msg show " + (ok ? "ok" : "err");
+        setTimeout(() => el.classList.remove("show"), 4000);
+      }
+
+      let usageSnapshotCache = null;
+      let usageSnapshotLoadedAt = 0;
+      let usageSnapshotLoading = null;
+      let usageLibraryCache = null;
+      let usageLibraryLoadedAt = 0;
+      let usageLibraryLoading = null;
+      let glossaryViewDataLoaded = false;
+
+      let usageUpdateReturnFocus = null;
+
+      function openUsageUpdateModal() {
+        usageUpdateReturnFocus = document.activeElement;
+        const modal = document.getElementById("usageUpdateModal");
+        const code = document.getElementById("usageAccessCode");
+        const used = document.getElementById("usageUsedGb");
+        code.value = "";
+        used.value =
+          usageSnapshotCache &&
+          Number.isFinite(Number(usageSnapshotCache.used_gb))
+            ? Number(usageSnapshotCache.used_gb).toString()
+            : "";
+        document.getElementById("usageCycleStart").value = "";
+        document.getElementById("usageCycleEnd").value = "";
+        document.getElementById("usageQuotaGb").value = "";
+        document.getElementById("usageCycleDetails").open = false;
+        document.getElementById("usageUpdateError").textContent = "";
+        document.getElementById("usageUpdateSave").disabled = false;
+        document.getElementById("usageUpdateSave").textContent = "Save";
+        document.getElementById("usageUpdateCancel").disabled = false;
+        modal.hidden = false;
+        code.focus();
+      }
+
+      function closeUsageUpdateModal() {
+        const modal = document.getElementById("usageUpdateModal");
+        document.getElementById("usageAccessCode").value = "";
+        document.getElementById("usageUpdateError").textContent = "";
+        modal.hidden = true;
+        if (
+          usageUpdateReturnFocus &&
+          document.contains(usageUpdateReturnFocus)
+        ) {
+          usageUpdateReturnFocus.focus();
+        } else {
+          const updateButton = document.getElementById("usageUpdateOpen");
+          if (updateButton) updateButton.focus();
+        }
+      }
+
+      document.getElementById("usageUpdateClose").onclick =
+        closeUsageUpdateModal;
+      document.getElementById("usageUpdateCancel").onclick =
+        closeUsageUpdateModal;
+      document.getElementById("usageUpdateModal").onclick = (event) => {
+        if (event.target === document.getElementById("usageUpdateModal")) {
+          closeUsageUpdateModal();
+        }
+      };
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          !document.getElementById("usageUpdateModal").hidden
+        ) {
+          closeUsageUpdateModal();
+        }
+      });
+
+      document
+        .getElementById("usageUpdateForm")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const codeInput = document.getElementById("usageAccessCode");
+          const usedInput = document.getElementById("usageUsedGb");
+          const startInput = document.getElementById("usageCycleStart");
+          const endInput = document.getElementById("usageCycleEnd");
+          const quotaInput = document.getElementById("usageQuotaGb");
+          const errorElement = document.getElementById("usageUpdateError");
+          const saveButton = document.getElementById("usageUpdateSave");
+          const cancelButton = document.getElementById("usageUpdateCancel");
+          const closeButton = document.getElementById("usageUpdateClose");
+          const pCode = codeInput.value;
+          const usedValue = Number(usedInput.value);
+          if (
+            !pCode ||
+            !usedInput.value ||
+            !Number.isFinite(usedValue) ||
+            usedValue < 0
+          ) {
+            errorElement.textContent = "That number isn't valid.";
+            codeInput.value = "";
+            return;
+          }
+
+          const args = {
+            p_code: pCode,
+            p_used_gb: usedValue,
+          };
+          if (startInput.value) args.p_cycle_start = startInput.value;
+          if (endInput.value) args.p_cycle_end = endInput.value;
+          if (quotaInput.value) {
+            const quotaValue = Number(quotaInput.value);
+            if (Number.isFinite(quotaValue) && quotaValue >= 0) {
+              args.p_quota_gb = quotaValue;
+            } else {
+              errorElement.textContent = "That number isn't valid.";
+              codeInput.value = "";
+              return;
+            }
+          }
+
+          saveButton.disabled = true;
+          cancelButton.disabled = true;
+          closeButton.disabled = true;
+          saveButton.textContent = "Saving...";
+          errorElement.textContent = "";
+
+          try {
+            const { data, error } = await sb.rpc("update_usage_snapshot", args);
+            if (error) throw error;
+            if (data === "ok") {
+              usageSnapshotCache = null;
+              usageSnapshotLoadedAt = 0;
+              closeUsageUpdateModal();
+              await loadUsageSnapshot(true);
+              document.getElementById("usageUpdateOpen")?.focus();
+              showUsageStatus("Numbers updated.", true);
+            } else if (data === "wrong_code") {
+              errorElement.textContent = "Wrong code";
+              codeInput.value = "";
+              codeInput.focus();
+            } else if (data === "locked") {
+              errorElement.textContent =
+                "Too many wrong tries. Try again in 15 minutes.";
+              codeInput.value = "";
+              codeInput.focus();
+            } else if (data === "invalid") {
+              errorElement.textContent = "That number isn't valid.";
+              codeInput.value = "";
+              codeInput.focus();
+            } else {
+              errorElement.textContent =
+                "Could not update the numbers. Please try again.";
+              codeInput.value = "";
+              codeInput.focus();
+            }
+          } catch (error) {
+            errorElement.textContent = `Could not update the numbers: ${esc(error.message || "unknown error")}`;
+            codeInput.value = "";
+            codeInput.focus();
+          } finally {
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+            closeButton.disabled = false;
+            saveButton.textContent = "Save";
+          }
+        });
+
+      function showUsageStatus(message, ok) {
+        const element = document.getElementById("usageStatus");
+        element.textContent = message;
+        element.className = "status-msg show " + (ok ? "ok" : "err");
+        setTimeout(() => element.classList.remove("show"), 4000);
+      }
+
+      function relativeTime(value) {
+        const timestamp = Date.parse(value);
+        if (!Number.isFinite(timestamp)) return "an unknown time";
+        const seconds = Math.max(
+          0,
+          Math.round((Date.now() - timestamp) / 1000),
+        );
+        if (seconds < 60) return "just now";
+        const minutes = Math.floor(seconds / 60);
+        if (minutes < 60)
+          return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+        const days = Math.floor(hours / 24);
+        if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+        const months = Math.floor(days / 30);
+        if (months < 12) return `${months} month${months === 1 ? "" : "s"} ago`;
+        const years = Math.floor(days / 365);
+        return `${years} year${years === 1 ? "" : "s"} ago`;
+      }
+
+      function formatDate(value) {
+        const date = new Date(`${value}T12:00:00`);
+        if (!Number.isFinite(date.getTime())) return value || "Unknown";
+        return new Intl.DateTimeFormat(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        }).format(date);
+      }
+
+      function parseLocalDate(value) {
+        if (!value) return null;
+        const date = new Date(`${value}T00:00:00`);
+        return Number.isFinite(date.getTime()) ? date : null;
+      }
+
+      function startOfToday() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      async function loadUsageSnapshot(forceRefresh = false) {
+        const container = document.getElementById("usageEgress");
+        if (
+          !forceRefresh &&
+          usageSnapshotCache &&
+          Date.now() - usageSnapshotLoadedAt <= 60 * 1000
+        ) {
+          renderUsageSnapshot(usageSnapshotCache);
+          return;
+        }
+        if (!forceRefresh && usageSnapshotLoading) return usageSnapshotLoading;
+        container.innerHTML =
+          '<p class="usage-loading">Loading egress info...</p>';
+        usageSnapshotLoading = (async () => {
+          try {
+            const { data, error } = await sb
+              .from("usage_snapshot")
+              .select(
+                "id, cycle_start, cycle_end, quota_gb, used_gb, updated_at",
+              )
+              .eq("id", 1)
+              .maybeSingle();
+            if (error) throw error;
+            if (!data) {
+              container.innerHTML =
+                '<p class="usage-empty">Egress info is not set up yet</p><div class="usage-update-actions"><button type="button" class="ghostbtn" id="usageUpdateOpen">Update numbers</button></div>';
+              document.getElementById("usageUpdateOpen").onclick =
+                openUsageUpdateModal;
+              return;
+            }
+            usageSnapshotCache = data;
+            usageSnapshotLoadedAt = Date.now();
+            renderUsageSnapshot(data);
+          } catch (error) {
+            container.innerHTML = `<p class="usage-error">Could not load egress info: ${esc(error.message || "unknown error")}</p>`;
+          }
+        })();
+        await usageSnapshotLoading;
+        usageSnapshotLoading = null;
+      }
+
+      function renderUsageSnapshot(row) {
+        const container = document.getElementById("usageEgress");
+        const quota = Number(row.quota_gb);
+        const used = Number(row.used_gb);
+        if (!Number.isFinite(quota) || !Number.isFinite(used) || quota <= 0) {
+          container.innerHTML =
+            '<p class="usage-empty">Egress info is not set up yet</p><div class="usage-update-actions"><button type="button" class="ghostbtn" id="usageUpdateOpen">Update numbers</button></div>';
+          document.getElementById("usageUpdateOpen").onclick =
+            openUsageUpdateModal;
+          return;
+        }
+
+        const percentage = (used / quota) * 100;
+        const fillPercentage = Math.min(100, Math.max(0, percentage));
+        const overQuota = used > quota;
+        const cycleStart = parseLocalDate(row.cycle_start);
+        const cycleEnd = parseLocalDate(row.cycle_end);
+        const today = startOfToday();
+        const cycleEnded = cycleEnd ? today > cycleEnd : false;
+        let daysLeft = 0;
+        if (cycleEnd) {
+          daysLeft = Math.max(
+            0,
+            Math.ceil((cycleEnd.getTime() - today.getTime()) / 86400000),
+          );
+        }
+
+        let daysMessage;
+        if (overQuota) {
+          daysMessage = `Over quota. Resets on ${formatDate(row.cycle_end)}.`;
+        } else if (daysLeft > 0) {
+          const perDay = (quota - used) / daysLeft;
+          const roundedPerDay =
+            perDay < 10
+              ? perDay.toFixed(1).replace(/\.0$/, "")
+              : perDay.toFixed(0);
+          daysMessage = `About ${roundedPerDay} GB per day left to stay under quota`;
+        } else {
+          daysMessage = "No days left in this billing cycle.";
+        }
+
+        const updatedAgeDays = row.updated_at
+          ? (Date.now() - Date.parse(row.updated_at)) / 86400000
+          : Infinity;
+        const outdated = Number.isFinite(updatedAgeDays) && updatedAgeDays > 3;
+        const updatedText = row.updated_at
+          ? relativeTime(row.updated_at)
+          : "an unknown time";
+        const cycleText =
+          row.cycle_start && row.cycle_end
+            ? `${formatDate(row.cycle_start)} to ${formatDate(row.cycle_end)}`
+            : "Cycle dates not set";
+
+        container.innerHTML = `
+          <h3>Egress</h3>
+          <div class="usage-egress-meta">${esc(cycleText)} · ${daysLeft} day${daysLeft === 1 ? "" : "s"} left</div>
+          <div class="usage-egress-bar" role="progressbar" aria-label="Cached egress quota" aria-valuemin="0" aria-valuemax="${esc(quota)}" aria-valuenow="${esc(Math.min(used, quota))}" aria-valuetext="${esc(`${used.toFixed(2).replace(/\.00$/, "")} of ${quota.toFixed(2).replace(/\.00$/, "")} GB, ${percentage.toFixed(0)}% of quota`)}">
+            <div class="usage-egress-fill${overQuota ? " warning" : ""}" style="width:${fillPercentage.toFixed(1)}%"></div>
+          </div>
+          <div class="usage-egress-meta">${esc(used.toFixed(2).replace(/\.00$/, ""))} GB / ${esc(quota.toFixed(2).replace(/\.00$/, ""))} GB (${esc(`${percentage.toFixed(0)}%`)} of quota)</div>
+          <div class="usage-egress-days">${esc(daysMessage)}</div>
+          <div class="usage-egress-updated">Last updated ${esc(updatedText)} (entered by hand from Supabase)</div>
+          ${outdated ? '<div class="usage-egress-notice">May be out of date</div>' : ""}
+          ${cycleEnded ? '<div class="usage-egress-notice">This billing cycle has ended; the numbers need updating.</div>' : ""}
+          <div class="usage-update-actions">
+            <button type="button" class="ghostbtn" id="usageUpdateOpen">Update numbers</button>
+          </div>
+        `;
+        document.getElementById("usageUpdateOpen").onclick =
+          openUsageUpdateModal;
+      }
+
+      async function fetchUsageLibraryRows() {
+        const rows = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const to = from + pageSize - 1;
+          const { data, error } = await sb
+            .from("glossary")
+            .select("scene, created_at, name, note, photo_url, thumb_url")
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(from, to);
+          if (error) throw error;
+          const page = data || [];
+          rows.push(...page);
+          if (page.length < pageSize) break;
+          from += pageSize;
+        }
+        return rows;
+      }
+
+      async function loadUsageLibrary() {
+        const overview = document.getElementById("usageOverview");
+        const scenes = document.getElementById("usageScenes");
+        const weeks = document.getElementById("usageWeeks");
+        const recent = document.getElementById("usageRecent");
+        if (
+          usageLibraryCache &&
+          Date.now() - usageLibraryLoadedAt <= 60 * 1000
+        ) {
+          renderUsageLibrary(usageLibraryCache);
+          return;
+        }
+        if (usageLibraryLoading) return usageLibraryLoading;
+        overview.innerHTML =
+          '<div class="card"><p class="usage-loading">Loading overview...</p></div>';
+        scenes.innerHTML = '<p class="usage-loading">Loading scenes...</p>';
+        weeks.innerHTML =
+          '<p class="usage-loading">Loading weekly activity...</p>';
+        recent.innerHTML =
+          '<p class="usage-loading">Loading recent items...</p>';
+        usageLibraryLoading = (async () => {
+          try {
+            const rows = await fetchUsageLibraryRows();
+            usageLibraryCache = rows;
+            usageLibraryLoadedAt = Date.now();
+            renderUsageLibrary(rows);
+          } catch (error) {
+            const message = `<p class="usage-error">Could not load library data: ${esc(error.message || "unknown error")}</p>`;
+            overview.innerHTML = `<div class="card">${message}</div>`;
+            scenes.innerHTML = message;
+            weeks.innerHTML = message;
+            recent.innerHTML = message;
+          }
+        })();
+        await usageLibraryLoading;
+        usageLibraryLoading = null;
+      }
+
+      function renderUsageLibrary(rows) {
+        const now = Date.now();
+        const sevenDays = now - 7 * 86400000;
+        const thirtyDays = now - 30 * 86400000;
+        const items7 = rows.filter((row) => {
+          const created = Date.parse(row.created_at);
+          return Number.isFinite(created) && created >= sevenDays;
+        }).length;
+        const items30 = rows.filter((row) => {
+          const created = Date.parse(row.created_at);
+          return Number.isFinite(created) && created >= thirtyDays;
+        }).length;
+        const noPhoto = rows.filter((row) => !row.photo_url).length;
+        const noThumb = rows.filter(
+          (row) => row.photo_url && !row.thumb_url,
+        ).length;
+        const noNote = rows.filter(
+          (row) => !String(row.note || "").trim(),
+        ).length;
+
+        document.getElementById("usageOverview").innerHTML = `
+          <div class="card usage-stat"><span class="usage-stat-value">${rows.length}</span><span class="usage-stat-label">Total items</span></div>
+          <div class="card usage-stat"><span class="usage-stat-value">${esc(
+            new Set(
+              [...GLOSSARY_SCENES, ...GLOSSARY_SYNTHETIC_SCENES].map((scene) =>
+                scene.toLowerCase(),
+              ),
+            ).size,
+          )}</span><span class="usage-stat-label">Scenes</span></div>
+          <div class="card usage-stat"><span class="usage-stat-value">${items7}</span><span class="usage-stat-label">Added in 7 days</span></div>
+          <div class="card usage-stat"><span class="usage-stat-value">${items30}</span><span class="usage-stat-label">Added in 30 days</span></div>
+          <div class="card usage-stat"><span class="usage-stat-value">${noPhoto}</span><span class="usage-stat-label">No photo</span></div>
+          <div class="card usage-stat${noThumb ? " warning" : ""}"><span class="usage-stat-value">${noThumb}</span><span class="usage-stat-label">Photo without thumbnail</span></div>
+          <div class="card usage-stat"><span class="usage-stat-value">${noNote}</span><span class="usage-stat-label">No note</span></div>
+        `;
+
+        const counts = new Map();
+        rows.forEach((row) => {
+          const scene = getGlossaryScene(row) || "Other";
+          counts.set(scene, (counts.get(scene) || 0) + 1);
+        });
+        const knownScenes = new Map();
+        [...GLOSSARY_SCENES, ...GLOSSARY_SYNTHETIC_SCENES].forEach((scene) => {
+          const key = String(scene).trim();
+          if (key) knownScenes.set(key.toLowerCase(), key);
+        });
+        knownScenes.forEach((scene) => {
+          if (!counts.has(scene)) counts.set(scene, 0);
+        });
+        const sceneEntries = [...counts.entries()].sort((a, b) => {
+          const countDiff = b[1] - a[1];
+          return countDiff || a[0].localeCompare(b[0]);
+        });
+        const maxCount = Math.max(1, ...sceneEntries.map((entry) => entry[1]));
+        document.getElementById("usageScenes").innerHTML = sceneEntries.length
+          ? `<div class="usage-scene-list">${sceneEntries
+              .map(
+                ([scene, count]) => `
+                <div class="usage-scene-row">
+                  <div class="usage-scene-name">${esc(scene)}${isSyntheticSceneName(scene) ? '<span class="usage-synthetic-tag">Synthetic</span>' : ""}</div>
+                  <div class="usage-bar-track"><div class="usage-bar-fill" style="width:${((count / maxCount) * 100).toFixed(1)}%"></div></div>
+                  <div>${count}</div>
+                </div>`,
+              )
+              .join("")}</div>`
+          : '<p class="usage-empty">No scenes found</p>';
+
+        const weekStarts = [];
+        const today = startOfToday();
+        const currentMonday = new Date(today);
+        const day = (today.getDay() + 6) % 7;
+        currentMonday.setDate(today.getDate() - day);
+        for (let index = 7; index >= 0; index--) {
+          const week = new Date(currentMonday);
+          week.setDate(currentMonday.getDate() - index * 7);
+          weekStarts.push(week);
+        }
+        const weekCounts = weekStarts.map((start) => {
+          const end = new Date(start);
+          end.setDate(start.getDate() + 7);
+          return rows.filter((row) => {
+            const created = Date.parse(row.created_at);
+            return (
+              Number.isFinite(created) &&
+              created >= start.getTime() &&
+              created < end.getTime()
+            );
+          }).length;
+        });
+        const maxWeek = Math.max(1, ...weekCounts);
+        document.getElementById("usageWeeks").innerHTML =
+          `<div class="usage-week-chart">${weekStarts
+            .map((start, index) => {
+              const label = new Intl.DateTimeFormat(undefined, {
+                month: "short",
+                day: "numeric",
+              }).format(start);
+              const height = Math.max(3, (weekCounts[index] / maxWeek) * 110);
+              return `
+              <div class="usage-week-column" title="${esc(label)}: ${weekCounts[index]} item${weekCounts[index] === 1 ? "" : "s"}">
+                <div class="usage-week-bar" style="height:${height.toFixed(1)}px"></div>
+                <div><div class="usage-week-count">${weekCounts[index]}</div><div class="usage-week-label">${esc(label)}</div></div>
+              </div>`;
+            })
+            .join("")}</div>`;
+
+        const recentItems = [...rows]
+          .filter((row) => Number.isFinite(Date.parse(row.created_at)))
+          .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+          .slice(0, 5);
+        document.getElementById("usageRecent").innerHTML = recentItems.length
+          ? `<div class="usage-recent-list">${recentItems
+              .map(
+                (row) => `
+                <div class="usage-recent-item">
+                  <div class="usage-recent-name">${esc(row.name || "Unnamed item")}</div>
+                  <div class="usage-recent-scene">${esc(getGlossaryScene(row) || "Other")}</div>
+                  <div class="usage-recent-date">${esc(relativeTime(row.created_at))}</div>
+                </div>`,
+              )
+              .join("")}</div>`
+          : '<p class="usage-empty">No recent items</p>';
+      }
+
+      async function encodeImageFile(file, maxDimension, quality) {
+        const sourceUrl = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.src = sourceUrl;
+          await image.decode();
+          const scale = Math.min(
+            1,
+            maxDimension / Math.max(image.naturalWidth, image.naturalHeight),
+          );
+          const width = Math.max(1, Math.round(image.naturalWidth * scale));
+          const height = Math.max(1, Math.round(image.naturalHeight * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d", { alpha: true });
+          context.drawImage(image, 0, 0, width, height);
+          return await new Promise((resolve, reject) => {
+            canvas.toBlob(
+              (result) =>
+                result
+                  ? resolve(result)
+                  : reject(new Error("Image compression failed")),
+              "image/webp",
+              quality,
+            );
+          });
+        } finally {
+          URL.revokeObjectURL(sourceUrl);
+        }
+      }
+
+      async function prepareImageVariants(file) {
+        const [thumbnailBlob, photoBlob] = await Promise.all([
+          encodeImageFile(file, 420, 0.72),
+          encodeImageFile(file, 1600, 0.82),
+        ]);
+        const baseName =
+          (file.name || "photo")
+            .replace(/\.[^.]+$/, "")
+            .replace(/[^a-zA-Z0-9_-]/g, "_")
+            .slice(0, 80) || "photo";
+        const stamp = Date.now();
+        return {
+          stamp,
+          baseName,
+          thumbnail: new File(
+            [thumbnailBlob],
+            `${baseName}_${stamp}_thumb.webp`,
+            {
+              type: "image/webp",
+            },
+          ),
+          photo:
+            photoBlob.size < file.size
+              ? new File([photoBlob], `${baseName}_${stamp}_large.webp`, {
+                  type: "image/webp",
+                })
+              : file,
+        };
+      }
+
+      function storagePathFromUrl(url) {
+        if (!url) return null;
+        try {
+          const marker = "/storage/v1/object/public/glossary-photos/";
+          const parsed = new URL(url);
+          const markerIndex = parsed.pathname.indexOf(marker);
+          if (markerIndex === -1) return null;
+          return decodeURIComponent(
+            parsed.pathname.slice(markerIndex + marker.length),
+          );
+        } catch {
+          return null;
+        }
+      }
+
+      async function deleteStorageUrls(...urls) {
+        const paths = [
+          ...new Set(urls.map(storagePathFromUrl).filter(Boolean)),
+        ];
+        if (!paths.length) return;
+        const { error } = await sb.storage
+          .from("glossary-photos")
+          .remove(paths);
+        if (error)
+          console.warn("Could not clean uploaded image:", error.message);
+      }
+
+      async function uploadImageVariants(file) {
+        const variants = await prepareImageVariants(file);
+        const thumbnailPath = variants.thumbnail.name;
+        const safeOriginalName = (file.name || "photo").replace(
+          /[^a-zA-Z0-9._-]/g,
+          "_",
+        );
+        const uploadedPhotoPath =
+          variants.photo === file
+            ? `${variants.baseName}_${variants.stamp}_original_${safeOriginalName}`
+            : variants.photo.name;
+
+        const { error: thumbnailError } = await sb.storage
+          .from("glossary-photos")
+          .upload(thumbnailPath, variants.thumbnail, {
+            cacheControl: "31536000",
+            upsert: false,
+          });
+        if (thumbnailError) throw thumbnailError;
+
+        const { error: photoError } = await sb.storage
+          .from("glossary-photos")
+          .upload(uploadedPhotoPath, variants.photo, {
+            cacheControl: "31536000",
+            upsert: false,
+            contentType:
+              variants.photo.type || file.type || "application/octet-stream",
+          });
+        if (photoError) {
+          await deleteStorageUrls(
+            sb.storage.from("glossary-photos").getPublicUrl(thumbnailPath).data
+              .publicUrl,
+          );
+          throw photoError;
+        }
+
+        return {
+          thumb_url: sb.storage
+            .from("glossary-photos")
+            .getPublicUrl(thumbnailPath).data.publicUrl,
+          photo_url: sb.storage
+            .from("glossary-photos")
+            .getPublicUrl(uploadedPhotoPath).data.publicUrl,
+        };
+      }
+
+      /* ---- Data loading ---- */
+      async function loadGlossary() {
+        const rows = [];
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const to = from + pageSize - 1;
+          const { data, error } = await sb
+            .from("glossary")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: true })
+            .range(from, to);
+          if (error) {
+            console.error(error);
+            return;
+          }
+          const page = data || [];
+          rows.push(...page);
+          if (page.length < pageSize) break;
+          from += pageSize;
+        }
+        glossaryDocs = rows;
+        glossaryViewDataLoaded = true;
+        renderGlossary(glossaryDocs);
+      }
+
+      function renderGlossarySceneOptions() {
+        document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
+          const valueInput = picker.querySelector(".scene-picker-value");
+          const options = picker.querySelector(".scene-picker-options");
+          const currentValue = valueInput.value;
+          const isFilter = valueInput.id === "gSceneFilter";
+          const regularScenes = GLOSSARY_SCENES.filter(
+            (scene) => !isSyntheticSceneName(scene),
+          ).sort(sortSceneNames);
+          const sceneOption = (scene) =>
+            `<div class="scene-chip"><button type="button" class="scene-picker-option${currentValue === scene ? " selected" : ""}" data-scene="${esc(scene)}" role="option" aria-selected="${currentValue === scene}">${esc(scene)}</button>${isFilter ? `<span class="scene-chip-actions"><button type="button" class="scene-chip-action" data-scene-edit="${esc(scene)}" aria-label="Edit ${esc(scene)}" title="Edit scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg></button><button type="button" class="scene-chip-action delete" data-scene-delete="${esc(scene)}" aria-label="Delete ${esc(scene)}" title="Delete scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>` : ""}</div>`;
+          const option = (scene) => sceneOption(scene);
+          const regularOptions = regularScenes.map(option).join("");
+          const syntheticOptions = [...GLOSSARY_SYNTHETIC_SCENES]
+            .sort(sortSceneNames)
+            .map(option)
+            .join("");
+          options.innerHTML =
+            `<button type="button" class="scene-picker-option scene-picker-all${currentValue === "" ? " selected" : ""}" data-scene="" role="option" aria-selected="${currentValue === ""}">${esc(isFilter ? "All scenes" : "Select a scene")}</button>` +
+            `<div class="scene-picker-regular">${regularOptions}</div>` +
+            `<details class="scene-picker-group" open><summary>Synthetic Task <span class="field-hint">${GLOSSARY_SYNTHETIC_SCENES.length} sub-scenes</span></summary><div class="scene-picker-options"><button type="button" class="scene-picker-option scene-picker-all${currentValue === SYNTHETIC_SCENE_FILTER ? " selected" : ""}" data-scene="${SYNTHETIC_SCENE_FILTER}" role="option" aria-selected="${currentValue === SYNTHETIC_SCENE_FILTER}">All Synthetic Task</button>${syntheticOptions}</div></details>`;
+          valueInput.value =
+            currentValue === "" ||
+            (isFilter && currentValue === SYNTHETIC_SCENE_FILTER) ||
+            [...GLOSSARY_SCENES, ...GLOSSARY_SYNTHETIC_SCENES].includes(
+              currentValue,
+            )
+              ? currentValue
+              : isFilter
+                ? ""
+                : GLOSSARY_SCENES[0] || "";
+          const selected = [
+            ...options.querySelectorAll(".scene-picker-option"),
+          ].find((button) => button.dataset.scene === valueInput.value);
+          picker.querySelector(".scene-picker-trigger").firstChild.textContent =
+            selected?.textContent ||
+            (isFilter ? "All scenes" : "Select a scene");
+        });
+      }
+
+      function setScenePickerValue(id, value) {
+        const picker = document.querySelector(`[data-scene-picker="${id}"]`);
+        if (!picker) return;
+        const input = picker.querySelector(".scene-picker-value");
+        const option = [
+          ...picker.querySelectorAll(".scene-picker-option"),
+        ].find((button) => button.dataset.scene === value);
+        input.value = value;
+        picker.querySelector(".scene-picker-trigger").firstChild.textContent =
+          option?.textContent ||
+          (id === "gSceneFilter" ? "All scenes" : "Select a scene");
+        picker.querySelectorAll(".scene-picker-option").forEach((button) => {
+          const selected = button === option;
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-selected", String(selected));
+        });
+      }
+
+      async function loadGlossaryScenes() {
+        let { data, error } = await sb
+          .from("glossary_scenes")
+          .select("id, name, is_synthetic")
+          .order("name", { ascending: true });
+        if (error) {
+          const legacyResult = await sb
+            .from("glossary_scenes")
+            .select("name")
+            .order("name", { ascending: true });
+          if (legacyResult.error) {
+            console.warn(
+              "Glossary scenes table is unavailable:",
+              legacyResult.error.message,
+            );
+            return;
+          }
+          data = legacyResult.data;
+          error = null;
+          console.warn(
+            "Glossary scenes is using the legacy schema. Synthetic flags require the Supabase migration.",
+          );
+        }
+        const storedScenes = (data || [])
+          .map((row) => ({
+            name: String(row.name || "").trim(),
+            synthetic: row.is_synthetic === true,
+          }))
+          .filter((row) => row.name);
+        GLOSSARY_SCENES = [
+          ...new Map(
+            [
+              ...DEFAULT_REGULAR_SCENES,
+              ...storedScenes.map((row) => row.name),
+            ].map((scene) => [scene.toLowerCase(), scene]),
+          ).values(),
+        ];
+        GLOSSARY_SYNTHETIC_SCENES = [
+          ...new Map(
+            [
+              ...DEFAULT_SYNTHETIC_SCENES,
+              ...storedScenes
+                .filter((row) => row.synthetic)
+                .map((row) => row.name),
+            ].map((scene) => [scene.toLowerCase(), scene]),
+          ).values(),
+        ];
+        renderGlossarySceneOptions();
+        if (
+          location.hash === "#usage" &&
+          usageLibraryCache &&
+          Date.now() - usageLibraryLoadedAt <= 60 * 1000
+        ) {
+          renderUsageLibrary(usageLibraryCache);
+        }
+      }
+
+      /* ---- Glossary: add-form photo (file + paste) ---- */
+      let addSelectedFile = null;
+      const gPhotoInput = document.getElementById("gPhoto");
+      const gPasteZone = document.getElementById("gPasteZone");
+      const gPreview = document.getElementById("gPhotoPreview");
+      const gPreviewImg = document.getElementById("gPhotoPreviewImg");
+
+      function setAddPreview(file) {
+        addSelectedFile = file;
+        if (file) {
+          gPreviewImg.src = URL.createObjectURL(file);
+          gPreview.classList.add("show");
+          gPasteZone.classList.add("has-image");
+          gPasteZone.textContent = "Image ready \u2014 paste again to replace";
+        } else {
+          gPreview.classList.remove("show");
+          gPasteZone.classList.remove("has-image");
+          gPasteZone.textContent =
+            "Click here, then paste (Ctrl/Cmd+V) a screenshot";
+        }
+      }
+      gPhotoInput.addEventListener("change", () =>
+        setAddPreview(gPhotoInput.files[0] || null),
+      );
+      gPasteZone.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (file) {
+              gPhotoInput.value = "";
+              setAddPreview(file);
+            }
+            break;
+          }
+        }
+      });
+
+      let editSelectedFile = null;
+      const gEditPhotoInput = document.getElementById("gEditPhoto");
+      const gEditPasteZone = document.getElementById("gEditPasteZone");
+      const gEditPreview = document.getElementById("gEditPhotoPreview");
+      const gEditPreviewImg = document.getElementById("gEditPhotoPreviewImg");
+
+      function setEditPreview(file) {
+        editSelectedFile = file;
+        if (file) {
+          gEditPreviewImg.src = URL.createObjectURL(file);
+          gEditPreview.classList.add("show");
+          gEditPasteZone.classList.add("has-image");
+          gEditPasteZone.textContent =
+            "New image ready \u2014 click Save changes";
+        } else {
+          gEditPreview.classList.remove("show");
+          gEditPasteZone.classList.remove("has-image");
+          gEditPasteZone.textContent =
+            "Choose a file or click here and paste an image";
+        }
+      }
+      gEditPhotoInput.addEventListener("change", () =>
+        setEditPreview(gEditPhotoInput.files[0] || null),
+      );
+      gEditPasteZone.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (file) {
+              gEditPhotoInput.value = "";
+              setEditPreview(file);
+            }
+            break;
+          }
+        }
+      });
+
+      function renderGlossary(items) {
+        const grid = document.getElementById("gGrid");
+        if (!items.length) {
+          grid.innerHTML = '<p class="empty-note">No items yet.</p>';
+          updateGlossaryCount();
+          return;
+        }
+        const sortedItems = [...items].sort((a, b) => {
+          const getTimestamp = (item) =>
+            Date.parse(item.updated_at || item.created_at || "") || 0;
+          return getTimestamp(b) - getTimestamp(a);
+        });
+        grid.innerHTML = sortedItems
+          .map((it) => {
+            const scene = getGlossaryScene(it);
+            const thumbnailUrl = it.thumb_url || it.photo_url;
+            const fullUrl = it.photo_url || it.thumb_url;
+            return `
+    <div class="g-item" data-scene="${esc(scene)}" data-search="${esc((it.name + " " + (it.note || "") + " " + scene).toLowerCase())}" data-id="${it.id}">
+      <button class="g-overflow" data-overflow="${it.id}" aria-label="Open actions for ${esc(it.name)}" title="More actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
+      <div class="g-card-menu" data-card-menu="${it.id}" hidden>
+        <button type="button" data-edit="${it.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg>Edit</button>
+        <button type="button" class="delete-action" data-delete-menu="${it.id}" data-delete-name="${esc(it.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button>
+        <button type="button" class="cancel-action" data-cancel-menu="${it.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>Cancel</button>
+      </div>
+      <div class="g-thumb${fullUrl ? " clickable" : ""}"${fullUrl ? ` data-lightbox-src="${esc(fullUrl)}" data-lightbox-alt="${esc(it.name)}"` : ""}>${thumbnailUrl ? `<img src="${esc(thumbnailUrl)}" alt="${esc(it.name)}" loading="lazy" decoding="async">` : `<div class="noimg">no photo yet</div>`}</div>
+      <div class="g-name">${esc(it.name)}</div>
+      <div class="g-scene"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5" fill="var(--paper)"/></svg>${esc(scene)}</div>
+      ${it.note ? `<div class="g-note">${esc(it.note)}</div>` : ""}
+    </div>
+  `;
+          })
+          .join("");
+        applyGlossaryFilter();
+
+        grid.querySelectorAll("[data-edit]").forEach((btn) => {
+          btn.onclick = () => {
+            closeGlossaryMenus();
+            openGlossaryEdit(btn.dataset.edit);
+          };
+        });
+
+        grid.querySelectorAll("[data-lightbox-src]").forEach((thumb) => {
+          thumb.onclick = () => {
+            const lightbox = document.getElementById("gLightbox");
+            const image = document.getElementById("gLightboxImg");
+            image.src = thumb.dataset.lightboxSrc;
+            image.alt = thumb.dataset.lightboxAlt;
+            lightbox.hidden = false;
+          };
+        });
+
+        grid.querySelectorAll("[data-overflow]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const menu = btn.parentElement.querySelector("[data-card-menu]");
+            const shouldOpen = menu.hidden;
+            closeGlossaryMenus();
+            menu.hidden = !shouldOpen;
+          };
+        });
+        grid.querySelectorAll("[data-delete-menu]").forEach((btn) => {
+          btn.onclick = () => {
+            closeGlossaryMenus();
+            openGlossaryDelete(btn.dataset.deleteMenu, btn.dataset.deleteName);
+          };
+        });
+        grid.querySelectorAll("[data-cancel-menu]").forEach((btn) => {
+          btn.onclick = () => closeGlossaryMenus();
+        });
+      }
+
+      function updateGlossaryCount() {
+        const count = document.querySelectorAll(
+          "#gGrid .g-item:not(.hidden)",
+        ).length;
+        document.getElementById("gItemCount").textContent = count;
+      }
+
+      function applyGlossaryFilter() {
+        const q = document.getElementById("gSearch").value.toLowerCase().trim();
+        const scene = document.getElementById("gSceneFilter").value;
+        document.querySelectorAll("#gGrid .g-item").forEach((it) => {
+          const matchesSearch = !q || it.dataset.search.includes(q);
+          const matchesScene =
+            !scene ||
+            it.dataset.scene === scene ||
+            (scene === SYNTHETIC_SCENE_FILTER &&
+              isSyntheticSceneName(it.dataset.scene));
+          it.classList.toggle("hidden", !matchesSearch || !matchesScene);
+        });
+        updateGlossaryCount();
+      }
+      const gSearchInput = document.getElementById("gSearch");
+      const gSearchClear = document.getElementById("gSearchClear");
+      const syncGlossarySearchClear = () => {
+        gSearchClear.classList.toggle("show", gSearchInput.value.length > 0);
+      };
+      gSearchInput.addEventListener("input", () => {
+        applyGlossaryFilter();
+        syncGlossarySearchClear();
+      });
+      gSearchClear.onclick = () => {
+        gSearchInput.value = "";
+        applyGlossaryFilter();
+        syncGlossarySearchClear();
+        gSearchInput.focus();
+      };
+      syncGlossarySearchClear();
+      document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
+        const trigger = picker.querySelector(".scene-picker-trigger");
+        const pickerPanel = picker.querySelector(".scene-picker-panel");
+        const valueInput = picker.querySelector(".scene-picker-value");
+        const search = picker.querySelector(".scene-picker-search");
+        trigger.onclick = () => {
+          const isOpen = !pickerPanel.hidden;
+          document.querySelectorAll(".scene-picker-panel").forEach((panel) => {
+            panel.hidden = true;
+            panel.closest(".scene-picker").classList.remove("open");
+          });
+          pickerPanel.hidden = isOpen;
+          picker.classList.toggle("open", !isOpen);
+          trigger.setAttribute("aria-expanded", String(!isOpen));
+          if (!isOpen) search.focus();
+        };
+        picker.addEventListener("click", (event) => {
+          if (event.target.closest("[data-scene-edit], [data-scene-delete]")) {
+            event.preventDefault();
+            return;
+          }
+          const option = event.target.closest(".scene-picker-option");
+          if (!option) return;
+          valueInput.value = option.dataset.scene;
+          trigger.firstChild.textContent = option.textContent;
+          picker.querySelectorAll(".scene-picker-option").forEach((button) => {
+            const selected = button === option;
+            button.classList.toggle("selected", selected);
+            button.setAttribute("aria-selected", String(selected));
+          });
+          pickerPanel.hidden = true;
+          picker.classList.remove("open");
+          trigger.setAttribute("aria-expanded", "false");
+          if (valueInput.id === "gSceneFilter") applyGlossaryFilter();
+        });
+        search.addEventListener("input", () => {
+          const query = search.value.toLowerCase().trim();
+          picker.querySelectorAll(".scene-picker-group").forEach((group) => {
+            let visible = false;
+            group.querySelectorAll(".scene-picker-option").forEach((button) => {
+              const matches =
+                !query || button.textContent.toLowerCase().includes(query);
+              button.hidden = !matches;
+              if (matches) visible = true;
+            });
+            group.hidden = !visible;
+            group.open = visible;
+          });
+          picker.querySelectorAll(".scene-picker-option").forEach((button) => {
+            button.hidden =
+              Boolean(query) &&
+              !button.textContent.toLowerCase().includes(query);
+          });
+        });
+      });
+      document.addEventListener("click", (event) => {
+        if (!event.target.closest("[data-scene-picker]")) {
+          document.querySelectorAll(".scene-picker-panel").forEach((panel) => {
+            panel.hidden = true;
+            panel.closest(".scene-picker").classList.remove("open");
+          });
+        }
+      });
+
+      const gSceneEditModal = document.getElementById("gSceneEditModal");
+      const gSceneDeleteModal = document.getElementById("gSceneDeleteModal");
+      let pendingSceneDelete = "";
+      const closeSceneEdit = () => {
+        gSceneEditModal.hidden = true;
+      };
+      const closeSceneDelete = () => {
+        gSceneDeleteModal.hidden = true;
+        pendingSceneDelete = "";
+      };
+      const openSceneEdit = (name) => {
+        document.getElementById("gSceneEditOriginal").value = name;
+        document.getElementById("gSceneEditName").value = name;
+        gSceneEditModal.hidden = false;
+        document.getElementById("gSceneEditName").focus();
+      };
+      const openSceneDelete = (name) => {
+        pendingSceneDelete = name;
+        document.getElementById("gSceneDeleteMessage").textContent =
+          `"${name}" will be removed from the scene list. This action cannot be undone.`;
+        gSceneDeleteModal.hidden = false;
+      };
+      document.addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-scene-edit]");
+        const remove = event.target.closest("[data-scene-delete]");
+        if (edit) openSceneEdit(edit.dataset.sceneEdit);
+        if (remove) openSceneDelete(remove.dataset.sceneDelete);
+      });
+      document.getElementById("gSceneEditClose").onclick = closeSceneEdit;
+      document.getElementById("gSceneDeleteCancel").onclick = closeSceneDelete;
+      gSceneEditModal.onclick = (event) => {
+        if (event.target === gSceneEditModal) closeSceneEdit();
+      };
+      gSceneDeleteModal.onclick = (event) => {
+        if (event.target === gSceneDeleteModal) closeSceneDelete();
+      };
+      document
+        .getElementById("gSceneEditForm")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const original = document.getElementById("gSceneEditOriginal").value;
+          const name = document.getElementById("gSceneEditName").value.trim();
+          if (!name) return;
+          const { error } = await sb
+            .from("glossary_scenes")
+            .update({ name })
+            .eq("name", original);
+          if (error) {
+            showStatus(
+              "gStatus",
+              "Could not edit scene: " + error.message,
+              false,
+            );
+            return;
+          }
+          closeSceneEdit();
+          await loadGlossaryScenes();
+          showStatus("gStatus", "Scene updated.", true);
+        });
+      document.getElementById("gSceneDeleteConfirm").onclick = async () => {
+        if (!pendingSceneDelete) return;
+        const name = pendingSceneDelete;
+        const button = document.getElementById("gSceneDeleteConfirm");
+        button.disabled = true;
+        const { data: sceneItems, error: sceneItemsError } = await sb
+          .from("glossary")
+          .select("photo_url, thumb_url")
+          .eq("scene", name);
+        if (sceneItemsError) {
+          button.disabled = false;
+          showStatus(
+            "gStatus",
+            "Could not read glossary items for cleanup: " +
+              sceneItemsError.message,
+            false,
+          );
+          return;
+        }
+        const { error: itemsError } = await sb
+          .from("glossary")
+          .delete()
+          .eq("scene", name);
+        if (itemsError) {
+          button.disabled = false;
+          showStatus(
+            "gStatus",
+            "Could not delete glossary items for scene: " + itemsError.message,
+            false,
+          );
+          return;
+        }
+        const { error } = await sb
+          .from("glossary_scenes")
+          .delete()
+          .eq("name", name);
+        button.disabled = false;
+        if (error) {
+          showStatus(
+            "gStatus",
+            "Could not delete scene: " + error.message,
+            false,
+          );
+          return;
+        }
+        for (const item of sceneItems || []) {
+          await deleteStorageUrls(item.photo_url, item.thumb_url);
+        }
+        closeSceneDelete();
+        await loadGlossary();
+        await loadGlossaryScenes();
+        showStatus("gStatus", "Scene and its glossary items deleted.", true);
+      };
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!gSceneEditModal.hidden) closeSceneEdit();
+        if (!gSceneDeleteModal.hidden) closeSceneDelete();
+      });
+
+      function closeGlossaryMenus() {
+        document.querySelectorAll("[data-card-menu]").forEach((menu) => {
+          menu.hidden = true;
+        });
+      }
+      document.addEventListener("click", (e) => {
+        if (
+          !e.target.closest("[data-card-menu]") &&
+          !e.target.closest("[data-overflow]")
+        ) {
+          closeGlossaryMenus();
+        }
+      });
+
+      const gLightbox = document.getElementById("gLightbox");
+      const gLightboxImg = document.getElementById("gLightboxImg");
+      const closeLightbox = () => {
+        gLightbox.hidden = true;
+        gLightboxImg.src = "";
+        gLightboxImg.alt = "";
+      };
+      document.getElementById("gLightboxClose").onclick = closeLightbox;
+      gLightbox.onclick = (e) => {
+        if (e.target === gLightbox) closeLightbox();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !gLightbox.hidden) closeLightbox();
+      });
+
+      const gFormModal = document.getElementById("gFormModal");
+      const closeGlossaryForm = () => {
+        gFormModal.hidden = true;
+      };
+      document.getElementById("gAddItemBtn").onclick = () => {
+        gFormModal.hidden = false;
+        document.getElementById("gName").focus();
+      };
+      document.getElementById("gFormClose").onclick = closeGlossaryForm;
+      gFormModal.onclick = (e) => {
+        if (e.target === gFormModal) closeGlossaryForm();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !gFormModal.hidden) closeGlossaryForm();
+      });
+
+      const gSceneModal = document.getElementById("gSceneModal");
+      const closeGlossarySceneForm = () => {
+        gSceneModal.hidden = true;
+      };
+      document.getElementById("gAddSceneBtn").onclick = () => {
+        gSceneModal.hidden = false;
+        document.getElementById("gNewSceneName").focus();
+      };
+      document.getElementById("gSceneClose").onclick = closeGlossarySceneForm;
+      gSceneModal.onclick = (e) => {
+        if (e.target === gSceneModal) closeGlossarySceneForm();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !gSceneModal.hidden) closeGlossarySceneForm();
+      });
+      document
+        .getElementById("gSceneForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const name = document.getElementById("gNewSceneName").value.trim();
+          if (!name) return;
+          const isSynthetic =
+            document.getElementById("gNewSceneSynthetic").checked;
+          const { error } = await sb
+            .from("glossary_scenes")
+            .insert([{ name, is_synthetic: isSynthetic }]);
+          if (error) {
+            showStatus(
+              "gStatus",
+              "Could not add scene: " + error.message,
+              false,
+            );
+            return;
+          }
+          e.target.reset();
+          setScenePickerValue("gScene", "");
+          closeGlossarySceneForm();
+          await loadGlossaryScenes();
+          showStatus("gStatus", "Scene added.", true);
+        });
+
+      const gEditModal = document.getElementById("gEditModal");
+      const closeGlossaryEdit = () => {
+        gEditModal.hidden = true;
+      };
+      function openGlossaryEdit(id) {
+        const item = glossaryDocs.find(
+          (entry) => String(entry.id) === String(id),
+        );
+        if (!item) return;
+        document.getElementById("gEditId").value = item.id;
+        document.getElementById("gEditName").value = item.name || "";
+        setScenePickerValue("gEditScene", getGlossaryScene(item));
+        document.getElementById("gEditNote").value = item.note || "";
+        gEditPhotoInput.value = "";
+        setEditPreview(null);
+        gEditModal.hidden = false;
+        document.getElementById("gEditName").focus();
+      }
+      document.getElementById("gEditClose").onclick = closeGlossaryEdit;
+      gEditModal.onclick = (e) => {
+        if (e.target === gEditModal) closeGlossaryEdit();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !gEditModal.hidden) closeGlossaryEdit();
+      });
+
+      const gDeleteModal = document.getElementById("gDeleteModal");
+      const gDeleteMessage = document.getElementById("gDeleteMessage");
+      const gDeleteConfirm = document.getElementById("gDeleteConfirm");
+      let pendingDeleteId = null;
+      const closeGlossaryDelete = () => {
+        gDeleteModal.hidden = true;
+        pendingDeleteId = null;
+      };
+      function openGlossaryDelete(id, name) {
+        pendingDeleteId = id;
+        gDeleteMessage.textContent = `"${name}" will be removed from the glossary. This action cannot be undone.`;
+        gDeleteModal.hidden = false;
+      }
+      document.getElementById("gDeleteCancel").onclick = closeGlossaryDelete;
+      gDeleteModal.onclick = (e) => {
+        if (e.target === gDeleteModal) closeGlossaryDelete();
+      };
+      gDeleteConfirm.onclick = async () => {
+        if (!pendingDeleteId) return;
+        const id = pendingDeleteId;
+        const item = glossaryDocs.find(
+          (entry) => String(entry.id) === String(id),
+        );
+        gDeleteConfirm.disabled = true;
+        const { error } = await sb.from("glossary").delete().eq("id", id);
+        gDeleteConfirm.disabled = false;
+        if (error) {
+          showStatus("gStatus", "Could not remove: " + error.message, false);
+          return;
+        }
+        await deleteStorageUrls(item?.photo_url, item?.thumb_url);
+        closeGlossaryDelete();
+        showStatus("gStatus", "Item removed.", true);
+        loadGlossary();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !gDeleteModal.hidden) closeGlossaryDelete();
+      });
+
+      document
+        .getElementById("gEditForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const id = document.getElementById("gEditId").value;
+          const name = document.getElementById("gEditName").value.trim();
+          const note = document.getElementById("gEditNote").value.trim();
+          try {
+            const update = {
+              name,
+              scene: document.getElementById("gEditScene").value,
+              note,
+              updated_at: new Date().toISOString(),
+            };
+            if (editSelectedFile) {
+              const imageUrls = await uploadImageVariants(editSelectedFile);
+              update.photo_url = imageUrls.photo_url;
+              update.thumb_url = imageUrls.thumb_url;
+            }
+            const { error } = await sb
+              .from("glossary")
+              .update(update)
+              .eq("id", id);
+            if (error) throw error;
+            if (editSelectedFile) {
+              const previousItem = glossaryDocs.find(
+                (entry) => String(entry.id) === String(id),
+              );
+              await deleteStorageUrls(
+                previousItem?.photo_url,
+                previousItem?.thumb_url,
+              );
+            }
+            closeGlossaryEdit();
+            showStatus("gStatus", "Item updated.", true);
+            loadGlossary();
+          } catch (err) {
+            showStatus(
+              "gStatus",
+              "Could not update: " + (err.message || "unknown error"),
+              false,
+            );
+          }
+        });
+
+      let glossarySubmitting = false;
+      document.getElementById("gForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (glossarySubmitting) return;
+        glossarySubmitting = true;
+        const submitButton = e.target.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = "Adding item...";
+        const name = document.getElementById("gName").value.trim();
+        const scene = document.getElementById("gScene").value;
+        const note = document.getElementById("gNote").value.trim();
+        const file = addSelectedFile;
+        if (!scene) {
+          showStatus("gStatus", "Please select a scene.", false);
+          glossarySubmitting = false;
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
+          return;
+        }
+        try {
+          let photo_url = null;
+          let thumb_url = null;
+          if (file) {
+            const imageUrls = await uploadImageVariants(file);
+            photo_url = imageUrls.photo_url;
+            thumb_url = imageUrls.thumb_url;
+          }
+          const { error } = await sb.from("glossary").insert([
+            {
+              name,
+              scene,
+              note,
+              photo_url,
+              thumb_url,
+              updated_at: new Date().toISOString(),
+            },
+          ]);
+          if (error) throw error;
+          e.target.reset();
+          setAddPreview(null);
+          closeGlossaryForm();
+          showStatus("gStatus", "Item added.", true);
+          loadGlossary();
+        } catch (err) {
+          showStatus(
+            "gStatus",
+            "Could not save: " + (err.message || "unknown error"),
+            false,
+          );
+        } finally {
+          glossarySubmitting = false;
+          submitButton.disabled = false;
+          submitButton.textContent = originalButtonText;
+        }
+      });
+
+      /* ============== INIT ============== */
+      const startTab = (location.hash || "").replace("#", "") || "flow";
+      switchTab(TABS.some((t) => t.id === startTab) ? startTab : "flow");
+
+      window.addEventListener("hashchange", () => {
+        const hash = (location.hash || "").replace("#", "") || "flow";
+        if (TABS.some((tab) => tab.id === hash)) {
+          activateTab(hash);
+          if (hash === "glossary" && !glossaryViewDataLoaded) {
+            loadGlossary();
+          }
+        } else {
+          activateTab("flow");
+          location.hash = "flow";
+        }
+      });
+
+      renderGlossarySceneOptions();
+      loadGlossaryScenes();
+      if (startTab !== "usage") {
+        loadGlossary();
+      }
+    </script>
+  </body>
+</html>
