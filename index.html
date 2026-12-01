@@ -193,6 +193,56 @@
         color: var(--tag);
         transform: rotate(25deg);
       }
+      .shortcuts-onboarding-anchor {
+        position: relative;
+        z-index: 8;
+        flex-shrink: 0;
+      }
+      .shortcuts-onboarding {
+        position: absolute;
+        top: calc(100% + 12px);
+        left: 50%;
+        z-index: 8;
+        width: max-content;
+        max-width: min(270px, calc(100vw - 32px));
+        padding: 9px 12px;
+        border: 1px solid var(--tag);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        box-shadow: 0 6px 18px rgb(28 27 25 / 22%);
+        font-size: 0.8rem;
+        line-height: 1.4;
+        pointer-events: none;
+        transform: translateX(-50%);
+      }
+      .shortcuts-onboarding[hidden] {
+        display: none;
+      }
+      .shortcuts-onboarding::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        width: 12px;
+        height: 12px;
+        border-top: 1px solid var(--tag);
+        border-left: 1px solid var(--tag);
+        background: var(--paper-raised);
+        transform: translateX(-50%) rotate(45deg);
+      }
+      .shortcuts-onboarding-target {
+        animation: shortcuts-target-pulse 1.8s ease-in-out infinite;
+      }
+      @keyframes shortcuts-target-pulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 var(--tag-soft);
+        }
+        50% {
+          box-shadow: 0 0 0 6px var(--tag-soft);
+        }
+      }
       body.sidebar-collapsed .sidebar {
         width: 0;
         padding-left: 0;
@@ -1192,6 +1242,32 @@
         flex-shrink: 0;
         white-space: nowrap;
       }
+      .shortcut-list {
+        display: grid;
+        gap: 12px;
+        list-style: none;
+        margin: 14px 18px 18px;
+        padding: 0;
+      }
+      .shortcut-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .shortcut-list kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 64px;
+        padding: 4px 7px;
+        border: 1px solid currentColor;
+        border-radius: 4px;
+        font-family: var(--sans);
+        font-size: 0.78rem;
+        font-weight: 400;
+        opacity: 0.7;
+        white-space: nowrap;
+      }
       .item-count {
         display: inline-flex;
         align-items: center;
@@ -1451,6 +1527,42 @@
       .form-modal[hidden] {
         display: none;
       }
+      .migration-dialog {
+        width: min(calc(100% - 40px), 560px);
+        max-width: none;
+        max-height: calc(100vh - 40px);
+        margin: auto;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+      }
+      .migration-dialog::backdrop {
+        background: rgb(28 27 25 / 56%);
+      }
+      .migration-dialog-panel {
+        width: 100%;
+      }
+      .migration-notice-content {
+        padding: 14px 18px 18px;
+      }
+      .migration-notice-content p {
+        margin: 0 0 18px;
+      }
+      .migration-notice-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+      .migration-notice-actions form {
+        margin: 0;
+      }
+      .migration-notice-actions .primarybtn {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+      }
       .form-modal-panel {
         width: min(100%, 620px);
         max-height: calc(100vh - 40px);
@@ -1660,6 +1772,9 @@
         .snowfall {
           display: none;
         }
+        .shortcuts-onboarding-target {
+          animation: none;
+        }
       }
     </style>
   </head>
@@ -1716,6 +1831,50 @@
       <main id="main"></main>
     </div>
 
+    <dialog
+      class="migration-dialog"
+      id="migrationNotice"
+      aria-labelledby="migrationNoticeTitle"
+    >
+      <div class="form-modal-panel migration-dialog-panel">
+        <div class="form-modal-header">
+          <h2 id="migrationNoticeTitle">This guide has moved</h2>
+          <form method="dialog">
+            <button
+              type="submit"
+              class="form-modal-close"
+              aria-label="Close migration notice"
+            >
+              &times;
+            </button>
+          </form>
+        </div>
+        <div class="migration-notice-content">
+          <p>
+            Pindotin niyo lang yung go to updated site, nagpalit lang ako
+            hosting service may malaking watermark kasi dati hahaha.
+          </p>
+          <div class="migration-notice-actions">
+            <a
+              class="primarybtn"
+              href="https://wntrpy.github.io/narration-guide/"
+              autofocus
+            >
+              Go to the updated site
+            </a>
+            <form method="dialog">
+              <button type="submit" class="ghostbtn">Stay on this site</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <script>
+      if (window.location.hostname === "narration-guide.netlify.app") {
+        document.getElementById("migrationNotice").showModal();
+      }
+    </script>
+
     <div class="snowfall" id="snowfall" aria-hidden="true"></div>
     <script>
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1734,10 +1893,19 @@
           flake.setAttribute("stroke-width", "1.5");
           flake.setAttribute("stroke-linecap", "round");
           flake.style.setProperty("--snow-x", `${Math.random() * 100}vw`);
-          flake.style.setProperty("--snow-size", `${10 + Math.random() * 12}px`);
+          flake.style.setProperty(
+            "--snow-size",
+            `${10 + Math.random() * 12}px`,
+          );
           flake.style.setProperty("--snow-duration", `${duration}s`);
-          flake.style.setProperty("--snow-delay", `${-Math.random() * duration}s`);
-          flake.style.setProperty("--snow-drift", `${Math.random() * 140 - 70}px`);
+          flake.style.setProperty(
+            "--snow-delay",
+            `${-Math.random() * duration}s`,
+          );
+          flake.style.setProperty(
+            "--snow-drift",
+            `${Math.random() * 140 - 70}px`,
+          );
           path.setAttribute("d", flakePath);
           flake.append(path);
           snowfall.append(flake);
@@ -1760,6 +1928,8 @@
       const sidebarOnboarding = document.getElementById("sidebarOnboarding");
       const sidebarOnboardingDismissed =
         localStorage.getItem("scene-sidebar-onboarding-dismissed") === "true";
+      let shortcutsOnboardingDismissed =
+        localStorage.getItem("scene-shortcuts-onboarding-dismissed") === "true";
       const sidebarCollapsed =
         localStorage.getItem("scene-sidebar-collapsed") === "true";
       const initialTheme = localStorage.getItem("scene-theme") || "light";
@@ -2368,6 +2538,18 @@
         }
       }
 
+      function syncShortcutsOnboarding() {
+        const button = document.getElementById("gShortcutsBtn");
+        const callout = document.getElementById("gShortcutsOnboarding");
+        if (!button || !callout) return;
+
+        const show =
+          !shortcutsOnboardingDismissed &&
+          panel("glossary").classList.contains("active");
+        callout.hidden = !show;
+        button.classList.toggle("shortcuts-onboarding-target", show);
+      }
+
       function activateTab(id) {
         document.body.classList.toggle("wide-main", id === "glossary");
         document
@@ -2376,6 +2558,7 @@
         document
           .querySelectorAll("section.panel")
           .forEach((s) => s.classList.toggle("active", s.id === "panel-" + id));
+        syncShortcutsOnboarding();
         if (id === "usage") {
           document.body.classList.remove("wide-main");
           loadUsageSnapshot();
@@ -2573,9 +2756,27 @@
     ${scenePickerMarkup("gSceneFilter", "Filter glossary by scene", "All scenes")}
     <button type="button" id="gAddItemBtn" class="primarybtn add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add item</button>
     <button type="button" id="gAddSceneBtn" class="ghostbtn add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New scene</button>
+    <div class="shortcuts-onboarding-anchor">
+      <button type="button" id="gShortcutsBtn" class="ghostbtn add-item-btn" aria-label="Keyboard shortcuts">Shortcuts</button>
+      <div id="gShortcutsOnboarding" class="shortcuts-onboarding" role="status" hidden>New! Click here to explore keyboard shortcuts.</div>
+    </div>
     <span class="item-count" id="gItemCount" aria-live="polite" aria-label="Visible glossary item count">0</span>
   </div>
   <div class="glossary-grid" id="gGrid"></div>
+  <div class="form-modal" id="gShortcutsModal" hidden role="dialog" aria-modal="true" aria-labelledby="gShortcutsTitle">
+    <div class="form-modal-panel shortcut-modal-panel">
+      <div class="form-modal-header">
+        <h2 id="gShortcutsTitle">Keyboard shortcuts</h2>
+        <button type="button" class="form-modal-close" id="gShortcutsClose" aria-label="Close keyboard shortcuts">&times;</button>
+      </div>
+      <ul class="shortcut-list">
+        <li><kbd>/</kbd><span>Focus glossary search</span></li>
+        <li><kbd>Shift+A</kbd><span>Open Add item</span></li>
+        <li><kbd>Shift+S</kbd><span>Open New scene</span></li>
+        <li><kbd>Shift+D</kbd><span>Toggle All scenes filter</span></li>
+      </ul>
+    </div>
+  </div>
   <div class="form-modal" id="gFormModal" hidden role="dialog" aria-modal="true" aria-labelledby="gFormTitle">
     <div class="form-modal-panel">
       <div class="form-modal-header">
@@ -3902,6 +4103,82 @@
       };
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !gSceneModal.hidden) closeGlossarySceneForm();
+      });
+      const gShortcutsModal = document.getElementById("gShortcutsModal");
+      const closeGlossaryShortcuts = () => {
+        gShortcutsModal.hidden = true;
+        document.getElementById("gShortcutsBtn").focus();
+      };
+      document.getElementById("gShortcutsBtn").onclick = () => {
+        if (!shortcutsOnboardingDismissed) {
+          shortcutsOnboardingDismissed = true;
+          localStorage.setItem("scene-shortcuts-onboarding-dismissed", "true");
+          syncShortcutsOnboarding();
+        }
+        gShortcutsModal.hidden = false;
+        document.getElementById("gShortcutsClose").focus();
+      };
+      document.getElementById("gShortcutsClose").onclick =
+        closeGlossaryShortcuts;
+      gShortcutsModal.onclick = (event) => {
+        if (event.target === gShortcutsModal) closeGlossaryShortcuts();
+      };
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !gShortcutsModal.hidden) {
+          closeGlossaryShortcuts();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (!panel("glossary").classList.contains("active")) return;
+        if (event.defaultPrevented || event.isComposing || event.repeat) return;
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+        const target = event.target;
+        const key = event.key.toLowerCase();
+        const togglingSceneFilter =
+          event.shiftKey &&
+          key === "d" &&
+          target instanceof Element &&
+          target.matches(
+            '[data-scene-picker="gSceneFilter"] .scene-picker-search',
+          );
+        if (
+          target instanceof Element &&
+          (target.closest("input, textarea, select, [contenteditable='true']") ||
+            (target instanceof HTMLElement && target.isContentEditable)) &&
+          !togglingSceneFilter
+        ) {
+          return;
+        }
+        if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) {
+          return;
+        }
+
+        if (event.key === "/") {
+          event.preventDefault();
+          gSearchInput.focus();
+          return;
+        }
+        if (!event.shiftKey) return;
+
+        if (key === "a") {
+          event.preventDefault();
+          document.getElementById("gAddItemBtn").click();
+        } else if (key === "s") {
+          event.preventDefault();
+          document.getElementById("gAddSceneBtn").click();
+        } else if (key === "d") {
+          event.preventDefault();
+          const sceneFilter = document.querySelector(
+            '[data-scene-picker="gSceneFilter"]',
+          );
+          const trigger = sceneFilter.querySelector(".scene-picker-trigger");
+          const isOpen = !sceneFilter.querySelector(
+            ".scene-picker-panel",
+          ).hidden;
+          trigger.click();
+          if (isOpen) trigger.focus();
+        }
       });
       document
         .getElementById("gSceneForm")
