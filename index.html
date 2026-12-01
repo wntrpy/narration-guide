@@ -1345,6 +1345,18 @@
         gap: 14px;
         margin-top: 4px;
       }
+      .glossary-pagination {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin: 20px 0;
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+      }
+      .glossary-pagination p {
+        margin: 0;
+      }
       .g-item {
         border: 1px solid var(--line);
         border-radius: var(--radius);
@@ -2760,9 +2772,13 @@
       <button type="button" id="gShortcutsBtn" class="ghostbtn add-item-btn" aria-label="Keyboard shortcuts">Shortcuts</button>
       <div id="gShortcutsOnboarding" class="shortcuts-onboarding" role="status" hidden>New! Click here to explore keyboard shortcuts.</div>
     </div>
-    <span class="item-count" id="gItemCount" aria-live="polite" aria-label="Visible glossary item count">0</span>
+    <span class="item-count" id="gItemCount" aria-live="polite" aria-label="Total glossary item count">0</span>
   </div>
   <div class="glossary-grid" id="gGrid"></div>
+  <div class="glossary-pagination" id="gPagination" aria-live="polite">
+    <p id="gShowingItems">Showing 0 of 0</p>
+    <button type="button" class="ghostbtn" id="gShowMore" hidden>Show more</button>
+  </div>
   <div class="form-modal" id="gShortcutsModal" hidden role="dialog" aria-modal="true" aria-labelledby="gShortcutsTitle">
     <div class="form-modal-panel shortcut-modal-panel">
       <div class="form-modal-header">
@@ -2888,6 +2904,10 @@
       /* ============== SUPABASE WIRING ============== */
 
       let glossaryDocs = [];
+      let glossaryTotalCount = 0;
+      let glossaryLoading = false;
+      const GLOSSARY_PAGE_SIZE = 40;
+      let glossaryReloadPending = false;
 
       function showStatus(elId, msg, ok) {
         const el = document.getElementById(elId);
@@ -3534,31 +3554,106 @@
       }
 
       /* ---- Data loading ---- */
-      async function loadGlossary() {
-        const rows = [];
-        const pageSize = 1000;
-        let from = 0;
-        while (true) {
-          const to = from + pageSize - 1;
-          const { data, error } = await sb
+      async function loadGlossary(append = false) {
+        if (glossaryLoading) {
+          if (!append) glossaryReloadPending = true;
+          return;
+        }
+        if (append && glossaryDocs.length >= glossaryTotalCount) return;
+        const from = append ? glossaryDocs.length : 0;
+        const requestedScene =
+          document.getElementById("gSceneFilter").value || "";
+        if (!append) {
+          glossaryDocs = [];
+          glossaryTotalCount = 0;
+          document.getElementById("gGrid").innerHTML =
+            '<p class="empty-note">Loading items...</p>';
+        }
+        glossaryLoading = true;
+        updateGlossaryPagination();
+        try {
+          const to = from + GLOSSARY_PAGE_SIZE - 1;
+          let query = sb
             .from("glossary")
-            .select("*")
+            .select("*", { count: "exact" })
             .order("created_at", { ascending: false })
-            .order("id", { ascending: true })
-            .range(from, to);
-          if (error) {
-            console.error(error);
+            .order("id", { ascending: true });
+          query = filterGlossaryQueryByScene(query, requestedScene);
+          const { data, error, count } = await query.range(from, to);
+          if (error) throw error;
+          if (requestedScene !== document.getElementById("gSceneFilter").value) {
+            glossaryReloadPending = true;
             return;
           }
           const page = data || [];
-          rows.push(...page);
-          if (page.length < pageSize) break;
-          from += pageSize;
+          glossaryDocs = append ? [...glossaryDocs, ...page] : page;
+          glossaryTotalCount = count ?? glossaryDocs.length;
+          glossaryViewDataLoaded = true;
+          renderGlossary(page, append);
+        } catch (error) {
+          if (requestedScene !== document.getElementById("gSceneFilter").value) {
+            glossaryReloadPending = true;
+          } else {
+            console.error(error);
+            showStatus(
+              "gStatus",
+              "Could not load glossary items: " + error.message,
+              false,
+            );
+          }
+        } finally {
+          glossaryLoading = false;
+          updateGlossaryPagination();
+          if (glossaryReloadPending) {
+            glossaryReloadPending = false;
+            loadGlossary();
+          }
         }
-        glossaryDocs = rows;
-        glossaryViewDataLoaded = true;
-        renderGlossary(glossaryDocs);
       }
+
+      function filterGlossaryQueryByScene(query, scene) {
+        if (!scene) return query;
+        const quote = (value) =>
+          `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+        const overrides = Object.entries(GLOSSARY_SCENE_OVERRIDES);
+        const matchesScene = (value) =>
+          String(value).toLowerCase() === String(scene).toLowerCase();
+        const sceneFilters =
+          scene === SYNTHETIC_SCENE_FILTER
+            ? [`scene.in.(${GLOSSARY_SYNTHETIC_SCENES.map(quote).join(",")})`]
+            : scene === "Other"
+              ? [`scene.eq.${quote(scene)}`, "scene.is.null", `scene.eq.${quote("")}`]
+              : [`scene.eq.${quote(scene)}`];
+        const excludedOverrides = [];
+        const targetOverrides = [];
+        overrides.forEach(([name, overrideScene]) => {
+          if (matchesScene(overrideScene)) {
+            targetOverrides.push(`name.ilike.${quote(name)}`);
+          } else {
+            excludedOverrides.push(`name.not.ilike.${quote(name)}`);
+          }
+        });
+        return query.or(
+          [
+            ...sceneFilters.map((filter) =>
+              `and(${[filter, ...excludedOverrides].join(",")})`,
+            ),
+            ...targetOverrides,
+          ].join(","),
+        );
+      }
+
+      function updateGlossaryPagination() {
+        const showing = Math.min(glossaryDocs.length, glossaryTotalCount);
+        document.getElementById("gShowingItems").textContent =
+          `Showing ${showing} of ${glossaryTotalCount}`;
+        const button = document.getElementById("gShowMore");
+        button.hidden = showing >= glossaryTotalCount;
+        button.disabled = glossaryLoading;
+        button.textContent = glossaryLoading ? "Loading..." : "Show more";
+      }
+
+      document.getElementById("gShowMore").onclick = () => loadGlossary(true);
 
       function renderGlossarySceneOptions() {
         document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
@@ -3753,11 +3848,12 @@
         }
       });
 
-      function renderGlossary(items) {
+      function renderGlossary(items, append = false) {
         const grid = document.getElementById("gGrid");
-        if (!items.length) {
+        if (!items.length && !append) {
           grid.innerHTML = '<p class="empty-note">No items yet.</p>';
           updateGlossaryCount();
+          updateGlossaryPagination();
           return;
         }
         const sortedItems = [...items].sort((a, b) => {
@@ -3765,13 +3861,15 @@
             Date.parse(item.updated_at || item.created_at || "") || 0;
           return getTimestamp(b) - getTimestamp(a);
         });
-        grid.innerHTML = sortedItems
+        const sortedItemsHtml = sortedItems
           .map((it) => {
             const scene = getGlossaryScene(it);
             const thumbnailUrl = it.thumb_url || it.photo_url;
             const fullUrl = it.photo_url || it.thumb_url;
+            const sortTimestamp =
+              Date.parse(it.updated_at || it.created_at || "") || 0;
             return `
-    <div class="g-item" data-scene="${esc(scene)}" data-search="${esc((it.name + " " + (it.note || "") + " " + scene).toLowerCase())}" data-id="${it.id}">
+    <div class="g-item" data-scene="${esc(scene)}" data-search="${esc((it.name + " " + (it.note || "") + " " + scene).toLowerCase())}" data-id="${it.id}" data-sort-timestamp="${sortTimestamp}">
       <button class="g-overflow" data-overflow="${it.id}" aria-label="Open actions for ${esc(it.name)}" title="More actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
       <div class="g-card-menu" data-card-menu="${it.id}" hidden>
         <button type="button" data-edit="${it.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg>Edit</button>
@@ -3786,7 +3884,18 @@
   `;
           })
           .join("");
+        if (append) {
+          grid.insertAdjacentHTML("beforeend", sortedItemsHtml);
+          const sortedCards = [...grid.querySelectorAll(".g-item")].sort(
+            (a, b) =>
+              Number(b.dataset.sortTimestamp) - Number(a.dataset.sortTimestamp),
+          );
+          sortedCards.forEach((card) => grid.appendChild(card));
+        } else {
+          grid.innerHTML = sortedItemsHtml;
+        }
         applyGlossaryFilter();
+        updateGlossaryPagination();
 
         grid.querySelectorAll("[data-edit]").forEach((btn) => {
           btn.onclick = () => {
@@ -3826,10 +3935,7 @@
       }
 
       function updateGlossaryCount() {
-        const count = document.querySelectorAll(
-          "#gGrid .g-item:not(.hidden)",
-        ).length;
-        document.getElementById("gItemCount").textContent = count;
+        document.getElementById("gItemCount").textContent = glossaryTotalCount;
       }
 
       function applyGlossaryFilter() {
@@ -3885,6 +3991,7 @@
           }
           const option = event.target.closest(".scene-picker-option");
           if (!option) return;
+          const previousValue = valueInput.value;
           valueInput.value = option.dataset.scene;
           trigger.firstChild.textContent = option.textContent;
           picker.querySelectorAll(".scene-picker-option").forEach((button) => {
@@ -3895,7 +4002,13 @@
           pickerPanel.hidden = true;
           picker.classList.remove("open");
           trigger.setAttribute("aria-expanded", "false");
-          if (valueInput.id === "gSceneFilter") applyGlossaryFilter();
+          if (valueInput.id === "gSceneFilter") {
+            if (previousValue !== valueInput.value) {
+              loadGlossary();
+            } else {
+              applyGlossaryFilter();
+            }
+          }
         });
         search.addEventListener("input", () => {
           const query = search.value.toLowerCase().trim();
