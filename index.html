@@ -1377,11 +1377,98 @@
         align-items: center;
         justify-content: center;
         overflow: hidden;
+        position: relative;
       }
       .g-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        opacity: 1;
+        transition: opacity 0.18s ease;
+      }
+      .g-thumb.is-loading img {
+        opacity: 0;
+      }
+      .g-thumb-placeholder {
+        position: absolute;
+        inset: 0;
+        display: none;
+        background: linear-gradient(
+          100deg,
+          var(--sage-soft) 25%,
+          var(--paper-raised) 45%,
+          var(--sage-soft) 65%
+        );
+        background-size: 220% 100%;
+        animation: glossary-shimmer 1.4s ease-in-out infinite;
+      }
+      .g-thumb.is-loading .g-thumb-placeholder {
+        display: block;
+      }
+      .g-thumb-error {
+        position: absolute;
+        inset: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        color: var(--ink-soft);
+        font-size: 0.72rem;
+        text-align: center;
+      }
+      .g-thumb-error[hidden] {
+        display: none;
+      }
+      .g-thumb.is-error img {
+        display: none;
+      }
+      .g-thumb.is-error .g-thumb-placeholder {
+        display: none;
+      }
+      .g-thumb.is-error .g-thumb-error {
+        display: flex;
+      }
+      @keyframes glossary-shimmer {
+        to {
+          background-position: -220% 0;
+        }
+      }
+      .g-skeleton {
+        pointer-events: none;
+      }
+      .g-skeleton-thumb,
+      .g-skeleton-line {
+        background: linear-gradient(
+          100deg,
+          var(--sage-soft) 25%,
+          var(--paper-raised) 45%,
+          var(--sage-soft) 65%
+        );
+        background-size: 220% 100%;
+        animation: glossary-shimmer 1.4s ease-in-out infinite;
+      }
+      .g-skeleton-thumb {
+        aspect-ratio: 1/1;
+      }
+      .g-skeleton-line {
+        height: 12px;
+        margin: 11px 10px 5px;
+        border-radius: 6px;
+      }
+      .g-skeleton-line.short {
+        width: 52%;
+        margin-top: 5px;
+        margin-bottom: 12px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
       .g-thumb.clickable {
         cursor: zoom-in;
@@ -1504,6 +1591,34 @@
         justify-content: center;
         padding: 28px;
         background: rgb(28 27 25 / 82%);
+      }
+      .lightbox-loading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #faf8f4;
+        font-size: 0.9rem;
+      }
+      .lightbox-loading[hidden] {
+        display: none;
+      }
+      .lightbox-spinner {
+        width: 22px;
+        height: 22px;
+        border: 2px solid rgb(250 248 244 / 35%);
+        border-top-color: #faf8f4;
+        border-radius: 50%;
+        animation: lightbox-spin 0.8s linear infinite;
+      }
+      @keyframes lightbox-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .lightbox-error {
+        max-width: min(100%, 420px);
+        color: #faf8f4;
+        text-align: center;
       }
       .lightbox[hidden] {
         display: none;
@@ -1786,6 +1901,12 @@
           display: none;
         }
         .shortcuts-onboarding-target {
+          animation: none;
+        }
+        .g-thumb-placeholder,
+        .g-skeleton-thumb,
+        .g-skeleton-line,
+        .lightbox-spinner {
           animation: none;
         }
       }
@@ -2897,6 +3018,11 @@
   </div>
   <div class="lightbox" id="gLightbox" hidden role="dialog" aria-modal="true" aria-label="Glossary image viewer">
     <button type="button" class="lightbox-close" id="gLightboxClose" aria-label="Close image viewer">&times;</button>
+    <div class="lightbox-loading" id="gLightboxLoading" role="status">
+      <span class="lightbox-spinner" aria-hidden="true"></span>
+      <span>Loading image...</span>
+    </div>
+    <p class="lightbox-error" id="gLightboxError" role="alert" hidden>Could not load this image.</p>
     <img id="gLightboxImg" alt="">
   </div>
 `;
@@ -3568,8 +3694,9 @@
         if (!append) {
           glossaryDocs = [];
           glossaryTotalCount = 0;
-          document.getElementById("gGrid").innerHTML =
-            `<p class="empty-note">${requestedSearch ? "Searching..." : "Loading items..."}</p>`;
+          renderGlossarySkeletons(
+            requestedSearch ? "Searching items..." : "Loading items...",
+          );
         }
         glossaryLoading = true;
         updateGlossaryPagination();
@@ -3577,7 +3704,10 @@
           const to = from + GLOSSARY_PAGE_SIZE - 1;
           let query = sb
             .from("glossary")
-            .select("*", { count: "exact" })
+            .select(
+              "id, name, note, scene, thumb_url, photo_url, created_at, updated_at",
+              { count: "exact" },
+            )
             .order("created_at", { ascending: false })
             .order("id", { ascending: true });
           query = filterGlossaryQueryByScene(query, requestedScene);
@@ -3604,6 +3734,12 @@
             glossaryReloadPending = true;
           } else {
             console.error(error);
+            if (!append) {
+              const grid = document.getElementById("gGrid");
+              grid.removeAttribute("aria-busy");
+              grid.innerHTML =
+                '<p class="empty-note" role="alert">Could not load items. Please try again.</p>';
+            }
             showStatus(
               "gStatus",
               "Could not load glossary items: " + error.message,
@@ -3687,6 +3823,23 @@
       }
 
       document.getElementById("gShowMore").onclick = () => loadGlossary(true);
+
+      function renderGlossarySkeletons(statusText) {
+        const grid = document.getElementById("gGrid");
+        grid.setAttribute("aria-busy", "true");
+        grid.innerHTML = `
+          <p class="sr-only" role="status">${statusText}</p>
+          ${Array.from(
+            { length: 8 },
+            () => `
+              <div class="g-item g-skeleton" aria-hidden="true">
+                <div class="g-skeleton-thumb"></div>
+                <div class="g-skeleton-line"></div>
+                <div class="g-skeleton-line short"></div>
+              </div>`,
+          ).join("")}
+        `;
+      }
 
       function renderGlossarySceneOptions() {
         document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
@@ -3884,6 +4037,7 @@
       function renderGlossary(items, append = false) {
         const grid = document.getElementById("gGrid");
         if (!items.length && !append) {
+          grid.removeAttribute("aria-busy");
           grid.innerHTML = `<p class="empty-note">${
             getGlossarySearchTerm() ||
             document.getElementById("gSceneFilter").value
@@ -3914,7 +4068,7 @@
         <button type="button" class="delete-action" data-delete-menu="${it.id}" data-delete-name="${esc(it.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete</button>
         <button type="button" class="cancel-action" data-cancel-menu="${it.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>Cancel</button>
       </div>
-      <div class="g-thumb${fullUrl ? " clickable" : ""}"${fullUrl ? ` data-lightbox-src="${esc(fullUrl)}" data-lightbox-alt="${esc(it.name)}"` : ""}>${thumbnailUrl ? `<img src="${esc(thumbnailUrl)}" alt="${esc(it.name)}" loading="lazy" decoding="async">` : `<div class="noimg">no photo yet</div>`}</div>
+      <div class="g-thumb${fullUrl ? " clickable" : ""}${thumbnailUrl ? " is-loading" : ""}"${fullUrl ? ` data-lightbox-src="${esc(fullUrl)}" data-lightbox-alt="${esc(it.name)}"` : ""}>${thumbnailUrl ? `<img src="${esc(thumbnailUrl)}" alt="${esc(it.name)}" loading="lazy" decoding="async"><span class="g-thumb-placeholder" aria-hidden="true"></span><span class="g-thumb-error" role="status" hidden>Image unavailable</span>` : `<div class="noimg">no photo yet</div>`}</div>
       <div class="g-name">${esc(it.name)}</div>
       <div class="g-scene"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5" fill="var(--paper)"/></svg>${esc(scene)}</div>
       ${it.note ? `<div class="g-note">${esc(it.note)}</div>` : ""}
@@ -3932,8 +4086,34 @@
         } else {
           grid.innerHTML = sortedItemsHtml;
         }
+        grid.removeAttribute("aria-busy");
         applyGlossaryFilter();
         updateGlossaryPagination();
+
+        grid.querySelectorAll(".g-thumb img:not([data-load-handled])").forEach(
+          (image) => {
+            const thumb = image.closest(".g-thumb");
+            image.dataset.loadHandled = "true";
+            image.addEventListener("load", () => {
+              thumb.classList.remove("is-loading", "is-error");
+              thumb.querySelector(".g-thumb-error").hidden = true;
+            });
+            image.addEventListener("error", () => {
+              thumb.classList.remove("is-loading");
+              thumb.classList.add("is-error");
+              thumb.querySelector(".g-thumb-error").hidden = false;
+            });
+            if (image.complete) {
+              if (image.naturalWidth > 0) {
+                thumb.classList.remove("is-loading");
+              } else {
+                thumb.classList.remove("is-loading");
+                thumb.classList.add("is-error");
+                thumb.querySelector(".g-thumb-error").hidden = false;
+              }
+            }
+          },
+        );
 
         grid.querySelectorAll("[data-edit]").forEach((btn) => {
           btn.onclick = () => {
@@ -3944,11 +4124,10 @@
 
         grid.querySelectorAll("[data-lightbox-src]").forEach((thumb) => {
           thumb.onclick = () => {
-            const lightbox = document.getElementById("gLightbox");
-            const image = document.getElementById("gLightboxImg");
-            image.src = thumb.dataset.lightboxSrc;
-            image.alt = thumb.dataset.lightboxAlt;
-            lightbox.hidden = false;
+            openGlossaryLightbox(
+              thumb.dataset.lightboxSrc,
+              thumb.dataset.lightboxAlt,
+            );
           };
         });
 
@@ -4225,10 +4404,40 @@
 
       const gLightbox = document.getElementById("gLightbox");
       const gLightboxImg = document.getElementById("gLightboxImg");
+      const gLightboxLoading = document.getElementById("gLightboxLoading");
+      const gLightboxError = document.getElementById("gLightboxError");
+      let gLightboxRequestId = 0;
+      function openGlossaryLightbox(src, alt) {
+        const requestId = ++gLightboxRequestId;
+        gLightbox.hidden = false;
+        gLightbox.setAttribute("aria-busy", "true");
+        gLightboxLoading.hidden = false;
+        gLightboxError.hidden = true;
+        gLightboxImg.hidden = true;
+        gLightboxImg.alt = alt;
+        gLightboxImg.onload = () => {
+          if (requestId !== gLightboxRequestId || gLightbox.hidden) return;
+          gLightboxLoading.hidden = true;
+          gLightboxImg.hidden = false;
+          gLightbox.setAttribute("aria-busy", "false");
+        };
+        gLightboxImg.onerror = () => {
+          if (requestId !== gLightboxRequestId || gLightbox.hidden) return;
+          gLightboxLoading.hidden = true;
+          gLightboxError.hidden = false;
+          gLightbox.setAttribute("aria-busy", "false");
+        };
+        gLightboxImg.src = src;
+      }
       const closeLightbox = () => {
+        gLightboxRequestId++;
         gLightbox.hidden = true;
         gLightboxImg.src = "";
         gLightboxImg.alt = "";
+        gLightboxImg.hidden = true;
+        gLightboxLoading.hidden = true;
+        gLightboxError.hidden = true;
+        gLightbox.setAttribute("aria-busy", "false");
       };
       document.getElementById("gLightboxClose").onclick = closeLightbox;
       gLightbox.onclick = (e) => {
