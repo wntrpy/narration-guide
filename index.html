@@ -3564,11 +3564,12 @@
         const from = append ? glossaryDocs.length : 0;
         const requestedScene =
           document.getElementById("gSceneFilter").value || "";
+        const requestedSearch = getGlossarySearchTerm();
         if (!append) {
           glossaryDocs = [];
           glossaryTotalCount = 0;
           document.getElementById("gGrid").innerHTML =
-            '<p class="empty-note">Loading items...</p>';
+            `<p class="empty-note">${requestedSearch ? "Searching..." : "Loading items..."}</p>`;
         }
         glossaryLoading = true;
         updateGlossaryPagination();
@@ -3580,9 +3581,13 @@
             .order("created_at", { ascending: false })
             .order("id", { ascending: true });
           query = filterGlossaryQueryByScene(query, requestedScene);
+          query = filterGlossaryQueryBySearch(query, requestedSearch);
           const { data, error, count } = await query.range(from, to);
           if (error) throw error;
-          if (requestedScene !== document.getElementById("gSceneFilter").value) {
+          if (
+            requestedScene !== document.getElementById("gSceneFilter").value ||
+            requestedSearch !== getGlossarySearchTerm()
+          ) {
             glossaryReloadPending = true;
             return;
           }
@@ -3592,7 +3597,10 @@
           glossaryViewDataLoaded = true;
           renderGlossary(page, append);
         } catch (error) {
-          if (requestedScene !== document.getElementById("gSceneFilter").value) {
+          if (
+            requestedScene !== document.getElementById("gSceneFilter").value ||
+            requestedSearch !== getGlossarySearchTerm()
+          ) {
             glossaryReloadPending = true;
           } else {
             console.error(error);
@@ -3612,6 +3620,26 @@
         }
       }
 
+      function getGlossarySearchTerm() {
+        return document.getElementById("gSearch").value.trim().toLowerCase();
+      }
+
+      // Server-side search: every word must appear in the name, note or scene.
+      // Runs against the whole table, not just the batch that's loaded.
+      function filterGlossaryQueryBySearch(query, term) {
+        if (!term) return query;
+        const quote = (value) =>
+          `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+        const words = term.split(/\s+/).filter(Boolean).slice(0, 6);
+        words.forEach((word) => {
+          const pattern = quote("%" + word.replace(/[\\%_]/g, "\\$&") + "%");
+          query = query.or(
+            `name.ilike.${pattern},note.ilike.${pattern},scene.ilike.${pattern}`,
+          );
+        });
+        return query;
+      }
+
       function filterGlossaryQueryByScene(query, scene) {
         if (!scene) return query;
         const quote = (value) =>
@@ -3623,7 +3651,11 @@
           scene === SYNTHETIC_SCENE_FILTER
             ? [`scene.in.(${GLOSSARY_SYNTHETIC_SCENES.map(quote).join(",")})`]
             : scene === "Other"
-              ? [`scene.eq.${quote(scene)}`, "scene.is.null", `scene.eq.${quote("")}`]
+              ? [
+                  `scene.eq.${quote(scene)}`,
+                  "scene.is.null",
+                  `scene.eq.${quote("")}`,
+                ]
               : [`scene.eq.${quote(scene)}`];
         const excludedOverrides = [];
         const targetOverrides = [];
@@ -3636,8 +3668,8 @@
         });
         return query.or(
           [
-            ...sceneFilters.map((filter) =>
-              `and(${[filter, ...excludedOverrides].join(",")})`,
+            ...sceneFilters.map(
+              (filter) => `and(${[filter, ...excludedOverrides].join(",")})`,
             ),
             ...targetOverrides,
           ].join(","),
@@ -3852,7 +3884,12 @@
       function renderGlossary(items, append = false) {
         const grid = document.getElementById("gGrid");
         if (!items.length && !append) {
-          grid.innerHTML = '<p class="empty-note">No items yet.</p>';
+          grid.innerHTML = `<p class="empty-note">${
+            getGlossarySearchTerm() ||
+            document.getElementById("gSceneFilter").value
+              ? "No items match your search."
+              : "No items yet."
+          }</p>`;
           updateGlossaryCount();
           updateGlossaryPagination();
           return;
@@ -3940,16 +3977,14 @@
       }
 
       function applyGlossaryFilter() {
-        const q = document.getElementById("gSearch").value.toLowerCase().trim();
         const scene = document.getElementById("gSceneFilter").value;
         document.querySelectorAll("#gGrid .g-item").forEach((it) => {
-          const matchesSearch = !q || it.dataset.search.includes(q);
           const matchesScene =
             !scene ||
             it.dataset.scene === scene ||
             (scene === SYNTHETIC_SCENE_FILTER &&
               isSyntheticSceneName(it.dataset.scene));
-          it.classList.toggle("hidden", !matchesSearch || !matchesScene);
+          it.classList.toggle("hidden", !matchesScene);
         });
         updateGlossaryCount();
       }
@@ -3958,14 +3993,30 @@
       const syncGlossarySearchClear = () => {
         gSearchClear.classList.toggle("show", gSearchInput.value.length > 0);
       };
+      let glossarySearchTimer = null;
+      let lastGlossarySearch = "";
+      const runGlossarySearch = () => {
+        clearTimeout(glossarySearchTimer);
+        const term = getGlossarySearchTerm();
+        if (term === lastGlossarySearch) return;
+        lastGlossarySearch = term;
+        loadGlossary();
+      };
       gSearchInput.addEventListener("input", () => {
-        applyGlossaryFilter();
         syncGlossarySearchClear();
+        clearTimeout(glossarySearchTimer);
+        glossarySearchTimer = setTimeout(runGlossarySearch, 300);
+      });
+      gSearchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          runGlossarySearch();
+        }
       });
       gSearchClear.onclick = () => {
         gSearchInput.value = "";
-        applyGlossaryFilter();
         syncGlossarySearchClear();
+        runGlossarySearch();
         gSearchInput.focus();
       };
       syncGlossarySearchClear();
@@ -4258,13 +4309,17 @@
           );
         if (
           target instanceof Element &&
-          (target.closest("input, textarea, select, [contenteditable='true']") ||
+          (target.closest(
+            "input, textarea, select, [contenteditable='true']",
+          ) ||
             (target instanceof HTMLElement && target.isContentEditable)) &&
           !togglingSceneFilter
         ) {
           return;
         }
-        if (document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')) {
+        if (
+          document.querySelector('[role="dialog"]:not([hidden]), dialog[open]')
+        ) {
           return;
         }
 
@@ -4287,9 +4342,8 @@
             '[data-scene-picker="gSceneFilter"]',
           );
           const trigger = sceneFilter.querySelector(".scene-picker-trigger");
-          const isOpen = !sceneFilter.querySelector(
-            ".scene-picker-panel",
-          ).hidden;
+          const isOpen = !sceneFilter.querySelector(".scene-picker-panel")
+            .hidden;
           trigger.click();
           if (isOpen) trigger.focus();
         }
