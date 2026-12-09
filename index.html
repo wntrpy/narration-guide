@@ -4325,8 +4325,33 @@
             );
             return;
           }
+          const { error: itemsError } = await sb
+            .from("glossary")
+            .update({ scene: name })
+            .eq("scene", original);
+          if (itemsError) {
+            const { error: rollbackError } = await sb
+              .from("glossary_scenes")
+              .update({ name: original })
+              .eq("name", name);
+            showStatus(
+              "gStatus",
+              "Could not update glossary items for scene: " +
+                itemsError.message +
+                (rollbackError
+                  ? " Scene name rollback also failed: " +
+                    rollbackError.message
+                  : ""),
+              false,
+            );
+            return;
+          }
+          if (document.getElementById("gSceneFilter").value === original) {
+            setScenePickerValue("gSceneFilter", name);
+          }
           closeSceneEdit();
           await loadGlossaryScenes();
+          await loadGlossary();
           showStatus("gStatus", "Scene updated.", true);
         });
       document.getElementById("gSceneDeleteConfirm").onclick = async () => {
