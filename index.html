@@ -1086,6 +1086,26 @@
         color: var(--ink);
         font: 0.85rem var(--sans);
       }
+      .scene-picker-search-wrap {
+        position: relative;
+        margin-bottom: 8px;
+      }
+      .scene-picker-search-wrap .scene-picker-search {
+        padding-right: 38px;
+        margin-bottom: 0;
+      }
+      .scene-picker-search::-webkit-search-cancel-button {
+        display: none;
+      }
+      .scene-picker-search-clear {
+        position: absolute;
+        top: 50%;
+        right: 8px;
+        transform: translateY(-50%);
+      }
+      .scene-picker-search-clear:hover {
+        transform: translateY(-50%);
+      }
       .scene-picker-option {
         width: auto;
         min-height: 38px;
@@ -1538,7 +1558,8 @@
         color: var(--tag);
       }
       .scene-browser-section[hidden],
-      .scene-browser-row[hidden] {
+      .scene-browser-row[hidden],
+      .scene-browser-empty[hidden] {
         display: none;
       }
       .scene-browser-letter {
@@ -1649,9 +1670,14 @@
         transform: none;
       }
       .scene-browser-empty {
-        padding: 14px 6px;
-        color: var(--ink-soft);
-        font-size: 0.82rem;
+        display: flex;
+        justify-content: center;
+        padding: 10px 6px;
+      }
+      .scene-browser-empty img {
+        display: block;
+        width: min(280px, 100%);
+        height: auto;
       }
       .glossary-pagination {
         display: flex;
@@ -2158,6 +2184,17 @@
         font-size: 0.92rem;
         font-style: italic;
         padding: 10px 0;
+      }
+      .glossary-empty-state {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: center;
+        padding: 20px 12px;
+      }
+      .glossary-empty-state img {
+        display: block;
+        width: min(320px, 100%);
+        height: auto;
       }
       .status-msg {
         font-size: 0.85rem;
@@ -3034,11 +3071,15 @@
 
       function scenePickerMarkup(id, label, placeholder) {
         const isSceneBrowser = id === "gSceneFilter";
+        const searchMarkup = `<input class="scene-picker-search" type="search" placeholder="${isSceneBrowser ? "Find a scene..." : "Search scenes"}" aria-label="Search scenes">`;
+        const searchControl = isSceneBrowser
+          ? `<div class="scene-picker-search-wrap">${searchMarkup}<button type="button" class="search-clear scene-picker-search-clear" aria-label="Clear scene search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`
+          : searchMarkup;
         return `<div class="scene-picker" data-scene-picker="${id}">
   <button type="button" class="scene-picker-trigger" aria-haspopup="${isSceneBrowser ? "dialog" : "listbox"}" aria-expanded="false">${esc(placeholder)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <input class="scene-picker-value" id="${id}"${label ? ` aria-label="${esc(label)}"` : ""}>
   <div class="scene-picker-panel"${isSceneBrowser ? ' role="dialog" aria-label="Browse scenes"' : ""} hidden>
-    <input class="scene-picker-search" type="search" placeholder="${isSceneBrowser ? "Find a scene..." : "Search scenes"}" aria-label="Search scenes">
+    ${searchControl}
     <div class="scene-picker-options"${isSceneBrowser ? "" : ' role="listbox"'}></div>
   </div>
 </div>`;
@@ -4553,7 +4594,7 @@
                 </button>
               </div>
               <div class="scene-browser-layout">
-                <div class="scene-browser-list">${sections}<p class="scene-browser-empty" hidden>No scenes found.</p></div>
+                <div class="scene-browser-list">${sections}<div class="scene-browser-empty" hidden><img src="img/empty%20state%20-%20scene.png" alt="Nothing here. Try looking at a different scene."></div></div>
                 <nav class="scene-browser-index" aria-label="Jump to scene letter">
                   ${letters
                     .map(
@@ -4776,12 +4817,12 @@
         const grid = document.getElementById("gGrid");
         if (!items.length && !append) {
           grid.removeAttribute("aria-busy");
-          grid.innerHTML = `<p class="empty-note">${
+          const hasFilters =
             getGlossarySearchTerm() ||
-            document.getElementById("gSceneFilter").value
-              ? "No items match your search."
-              : "No items yet."
-          }</p>`;
+            document.getElementById("gSceneFilter").value;
+          grid.innerHTML = hasFilters
+            ? `<div class="glossary-empty-state"><img src="img/empty%20state%20-%20item.png" alt="No results found. We couldn't find any items matching your search."></div>`
+            : '<p class="empty-note">No items yet.</p>';
           updateGlossaryCount();
           updateGlossaryPagination();
           return;
@@ -4940,6 +4981,7 @@
         const pickerPanel = picker.querySelector(".scene-picker-panel");
         const valueInput = picker.querySelector(".scene-picker-value");
         const search = picker.querySelector(".scene-picker-search");
+        const searchClear = picker.querySelector(".scene-picker-search-clear");
         const isSceneBrowser = valueInput.id === "gSceneFilter";
         const closePicker = () => {
           pickerPanel.hidden = true;
@@ -4976,11 +5018,17 @@
                 `${availableHeight}px`,
               );
               search.value = "";
+              searchClear.classList.remove("show");
               filterSceneBrowserOptions("");
             }
             search.focus();
           }
         };
+        searchClear?.addEventListener("click", () => {
+          search.value = "";
+          search.dispatchEvent(new Event("input", { bubbles: true }));
+          search.focus();
+        });
         picker.addEventListener("click", (event) => {
           if (event.target.closest("[data-scene-edit], [data-scene-delete]")) {
             event.preventDefault();
@@ -5036,6 +5084,7 @@
           }
         });
         search.addEventListener("input", () => {
+          searchClear?.classList.toggle("show", search.value.length > 0);
           const query = search.value.toLowerCase().trim();
           if (isSceneBrowser) {
             filterSceneBrowserOptions(query);
