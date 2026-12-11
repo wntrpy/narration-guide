@@ -1346,6 +1346,313 @@
         gap: 14px;
         margin-top: 4px;
       }
+      .glossary-toolbar {
+        position: relative;
+        flex-wrap: wrap;
+      }
+      .glossary-toolbar .scene-picker {
+        min-width: 210px;
+      }
+      .scene-shelf {
+        margin: -4px 0 16px;
+      }
+      .scene-shelf-row,
+      .scene-shelf-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .scene-shelf-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .scene-shelf-divider {
+        height: 26px;
+        border-left: 2px solid var(--ink-soft);
+      }
+      .scene-shelf-empty,
+      .scene-shelf-legend {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+      }
+      .scene-shelf-legend {
+        margin-top: 8px;
+        font-size: 0.76rem;
+      }
+      .scene-shelf-chip {
+        min-height: 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 6px 2px 9px;
+        border: 1px dashed var(--line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-soft);
+        font: 0.8rem var(--sans);
+      }
+      .scene-shelf-chip.pinned {
+        border-style: solid;
+        border-color: color-mix(in srgb, var(--tag) 45%, var(--line));
+        background: color-mix(in srgb, var(--tag) 10%, transparent);
+        color: var(--ink);
+      }
+      .scene-shelf-select,
+      .scene-shelf-action {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      .scene-shelf-select {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .scene-shelf-select[aria-pressed="true"] {
+        color: var(--tag);
+        font-weight: 600;
+      }
+      .scene-shelf-action {
+        display: inline-flex;
+        width: 18px;
+        height: 20px;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-soft);
+        font-size: 1rem;
+      }
+      .scene-shelf-action:hover,
+      .scene-shelf-select:hover {
+        color: var(--tag);
+        transform: none;
+      }
+      .scene-filter-clear {
+        padding: 4px 9px;
+        border: 1px solid var(--tag);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--tag) 10%, transparent);
+        color: var(--ink);
+        font: 0.8rem var(--sans);
+        cursor: pointer;
+      }
+      .scene-filter-clear:hover {
+        background: color-mix(in srgb, var(--tag) 18%, transparent);
+        transform: none;
+      }
+      .glossary-toolbar .scene-picker-panel {
+        width: min(540px, calc(100vw - 32px));
+        max-height: min(
+          460px,
+          var(--scene-browser-available-height, calc(100vh - 100px))
+        );
+        overflow: hidden;
+        padding: 10px;
+        border-radius: 12px;
+        border-color: rgb(255 255 255 / 35%);
+      }
+      .glossary-toolbar .scene-picker-panel.opens-above {
+        top: auto;
+        bottom: calc(100% + 6px);
+      }
+      .glossary-toolbar
+        [data-scene-picker="gSceneFilter"]
+        .scene-picker-options {
+        display: block;
+      }
+      .scene-browser-layout {
+        display: flex;
+        min-height: 0;
+        max-height: min(
+          330px,
+          calc(var(--scene-browser-available-height, 100vh) - 115px)
+        );
+        gap: 8px;
+      }
+      .scene-browser-list {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: auto;
+        padding-bottom: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--tag-soft) var(--paper);
+      }
+      .scene-browser-list::-webkit-scrollbar {
+        width: 10px;
+      }
+      .scene-browser-list::-webkit-scrollbar-track {
+        border-radius: 999px;
+        background: var(--paper);
+      }
+      .scene-browser-list::-webkit-scrollbar-thumb {
+        border: 2px solid var(--paper);
+        border-radius: 999px;
+        background: var(--tag-soft);
+      }
+      .scene-browser-list::-webkit-scrollbar-thumb:hover {
+        background: var(--tag);
+      }
+      .scene-browser-scopes {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        margin: 0 0 8px;
+      }
+      .scene-browser-scope {
+        min-width: 0;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper-raised);
+        color: var(--ink);
+        font: 600 0.84rem var(--sans);
+        text-align: left;
+        cursor: pointer;
+      }
+      .scene-browser-scope-count {
+        flex-shrink: 0;
+        color: var(--ink-soft);
+        font-size: 0.76rem;
+        font-weight: 500;
+      }
+      .scene-browser-scope:hover,
+      .scene-browser-scope[aria-pressed="true"] {
+        border-color: color-mix(in srgb, var(--tag) 45%, var(--line));
+        background: color-mix(in srgb, var(--tag) 10%, var(--paper-raised));
+        color: var(--tag);
+        transform: none;
+      }
+      .scene-browser-scope[aria-pressed="true"] .scene-browser-scope-count {
+        color: var(--tag);
+      }
+      .scene-browser-section[hidden],
+      .scene-browser-row[hidden] {
+        display: none;
+      }
+      .scene-browser-letter {
+        padding: 5px 4px 2px;
+        color: var(--tag);
+        font-size: 0.76rem;
+      }
+      .scene-browser-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .scene-browser-actions {
+        display: flex;
+        gap: 2px;
+        opacity: 0;
+        transition: opacity 0.16s ease;
+      }
+      .scene-browser-row:hover .scene-browser-actions,
+      .scene-browser-row:focus-within .scene-browser-actions {
+        opacity: 1;
+      }
+      .scene-browser-select {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 4px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+      }
+      .scene-browser-select:hover,
+      .scene-browser-select.selected {
+        background: var(--sage-soft);
+        transform: none;
+      }
+      .scene-browser-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .scene-browser-type {
+        flex-shrink: 0;
+        padding: 2px 7px;
+        border: 1px solid color-mix(in srgb, var(--tag) 40%, var(--line));
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--tag) 9%, transparent);
+        color: var(--tag);
+        font-size: 0.68rem;
+      }
+      .scene-browser-type.regular {
+        border-color: var(--line);
+        background: transparent;
+        color: var(--ink-soft);
+      }
+      .scene-browser-count {
+        width: 30px;
+        flex-shrink: 0;
+        color: var(--ink-soft);
+        font-size: 0.76rem;
+        text-align: right;
+      }
+      .scene-browser-pin {
+        width: 28px;
+        height: 30px;
+        flex-shrink: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink-soft);
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      .scene-browser-pin[aria-pressed="true"],
+      .scene-browser-pin:hover {
+        color: var(--tag);
+        transform: none;
+      }
+      .scene-browser-index {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        overflow-y: auto;
+      }
+      .scene-browser-index button {
+        width: 18px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--ink-soft);
+        font-size: 0.65rem;
+        line-height: 1.05;
+        cursor: pointer;
+      }
+      .scene-browser-index button:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+      .scene-browser-index button:not(:disabled):hover {
+        color: var(--tag);
+        transform: none;
+      }
+      .scene-browser-empty {
+        padding: 14px 6px;
+        color: var(--ink-soft);
+        font-size: 0.82rem;
+      }
       .glossary-pagination {
         display: flex;
         flex-direction: column;
@@ -1481,15 +1788,16 @@
         padding: 8px;
       }
       .g-name {
-        padding: 10px 10px 3px;
+        padding: 10px 12px 3px;
         font-size: 0.92rem;
         font-weight: 600;
       }
       .g-scene {
+        min-width: 0;
         display: flex;
         align-items: center;
         gap: 6px;
-        padding: 0 10px 8px;
+        padding: 0 12px 8px;
         color: var(--tag);
         font-family: var(--sans);
         font-size: 0.72rem;
@@ -1497,13 +1805,17 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
       }
+      .g-scene span {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
       .g-scene svg {
         width: 15px;
         height: 15px;
         flex-shrink: 0;
       }
       .g-note {
-        padding: 0 10px 8px;
+        padding: 0 12px 8px;
         font-size: 0.83rem;
         color: var(--ink-soft);
         line-height: 1.5;
@@ -1829,6 +2141,15 @@
         }
         .filterbar .add-item-btn {
           width: 100%;
+        }
+        .glossary-toolbar .scene-picker {
+          width: 100%;
+        }
+        .glossary-toolbar .scene-picker-panel {
+          width: 100%;
+        }
+        .scene-browser-type {
+          max-width: 72px;
         }
       }
 
@@ -2585,6 +2906,7 @@
         "Other",
       ];
       let GLOSSARY_SCENES = [...DEFAULT_REGULAR_SCENES];
+      let glossaryScenesLoaded = false;
       const DEFAULT_SYNTHETIC_SCENES = [
         "Synthetic",
         "Bakery",
@@ -2706,13 +3028,18 @@
         return d.innerHTML;
       }
 
+      function escAttr(s) {
+        return esc(s).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
       function scenePickerMarkup(id, label, placeholder) {
+        const isSceneBrowser = id === "gSceneFilter";
         return `<div class="scene-picker" data-scene-picker="${id}">
-  <button type="button" class="scene-picker-trigger" aria-haspopup="listbox" aria-expanded="false">${esc(placeholder)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <button type="button" class="scene-picker-trigger" aria-haspopup="${isSceneBrowser ? "dialog" : "listbox"}" aria-expanded="false">${esc(placeholder)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <input class="scene-picker-value" id="${id}"${label ? ` aria-label="${esc(label)}"` : ""}>
-  <div class="scene-picker-panel" hidden>
-    <input class="scene-picker-search" type="search" placeholder="Search scenes" aria-label="Search scenes">
-    <div class="scene-picker-options" role="listbox"></div>
+  <div class="scene-picker-panel"${isSceneBrowser ? ' role="dialog" aria-label="Browse scenes"' : ""} hidden>
+    <input class="scene-picker-search" type="search" placeholder="${isSceneBrowser ? "Find a scene..." : "Search scenes"}" aria-label="Search scenes">
+    <div class="scene-picker-options"${isSceneBrowser ? "" : ' role="listbox"'}></div>
   </div>
 </div>`;
       }
@@ -2887,7 +3214,7 @@
   <div id="gStatus" class="status-msg"></div>
   <div class="filterbar glossary-toolbar">
     <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="gSearch" placeholder="Search names and notes..."><button type="button" id="gSearchClear" class="search-clear" aria-label="Clear glossary search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-    ${scenePickerMarkup("gSceneFilter", "Filter glossary by scene", "All scenes")}
+    ${scenePickerMarkup("gSceneFilter", "Filter glossary by scene", "Browse scenes")}
     <button type="button" id="gAddItemBtn" class="primarybtn add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add item</button>
     <button type="button" id="gAddSceneBtn" class="ghostbtn add-item-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New scene</button>
     <div class="shortcuts-onboarding-anchor">
@@ -2895,6 +3222,14 @@
       <div id="gShortcutsOnboarding" class="shortcuts-onboarding" role="status" hidden>New! Click here to explore keyboard shortcuts.</div>
     </div>
     <span class="item-count" id="gItemCount" aria-live="polite" aria-label="Total glossary item count">0</span>
+  </div>
+  <div class="scene-shelf" aria-label="Pinned and recent scenes">
+    <div class="scene-shelf-row">
+      <div class="scene-shelf-chips" id="gSceneChips"></div>
+      <button type="button" id="gSceneFilterClear" class="scene-filter-clear" hidden></button>
+    </div>
+    <p class="scene-shelf-empty" id="gSceneShelfEmpty">Scenes you pick show up here. Pin the ones you use often.</p>
+    <p class="scene-shelf-legend">★ Pinned: kept until you unpin (max 6) &nbsp; ◷ Recent: replaced automatically (max 4)</p>
   </div>
   <div class="glossary-grid" id="gGrid"></div>
   <div class="glossary-pagination" id="gPagination" aria-live="polite">
@@ -2911,7 +3246,7 @@
         <li><kbd>/</kbd><span>Focus glossary search</span></li>
         <li><kbd>Shift+A</kbd><span>Open Add item</span></li>
         <li><kbd>Shift+S</kbd><span>Open New scene</span></li>
-        <li><kbd>Shift+D</kbd><span>Toggle All scenes filter</span></li>
+        <li><kbd>Shift+D</kbd><span>Toggle scene browser</span></li>
       </ul>
     </div>
   </div>
@@ -3035,6 +3370,27 @@
       let glossaryLoading = false;
       const GLOSSARY_PAGE_SIZE = 40;
       let glossaryReloadPending = false;
+      const GLOSSARY_SCENE_PINS_KEY = "glossary-scene-pins";
+      const GLOSSARY_SCENE_RECENTS_KEY = "glossary-scene-recents";
+      const readSavedSceneList = (key) => {
+        const value = localStorage.getItem(key);
+        if (!value) return [];
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed)
+            ? parsed.filter((scene) => typeof scene === "string")
+            : [];
+        } catch (error) {
+          console.warn(`Could not read saved scenes from ${key}:`, error);
+          return [];
+        }
+      };
+      let pinnedGlossaryScenes = readSavedSceneList(GLOSSARY_SCENE_PINS_KEY);
+      let recentGlossaryScenes = readSavedSceneList(GLOSSARY_SCENE_RECENTS_KEY);
+      let glossarySceneCounts = new Map();
+      let glossarySceneCountsLoaded = false;
+      let glossarySyntheticSceneCount = 0;
+      let glossarySyntheticSceneCountLoaded = false;
 
       function showStatus(elId, msg, ok) {
         const el = document.getElementById(elId);
@@ -3362,7 +3718,9 @@
           openUsageUpdateModal;
       }
 
-      async function fetchUsageLibraryRows() {
+      async function fetchUsageLibraryRows(
+        columns = "scene, created_at, name, note, photo_url, thumb_url",
+      ) {
         const rows = [];
         const pageSize = 1000;
         let from = 0;
@@ -3370,7 +3728,7 @@
           const to = from + pageSize - 1;
           const { data, error } = await sb
             .from("glossary")
-            .select("scene, created_at, name, note, photo_url, thumb_url")
+            .select(columns)
             .order("created_at", { ascending: false })
             .order("id", { ascending: true })
             .range(from, to);
@@ -3381,6 +3739,40 @@
           from += pageSize;
         }
         return rows;
+      }
+
+      async function loadGlossarySceneCounts() {
+        const rows = await fetchUsageLibraryRows("scene, name");
+        const counts = new Map();
+        rows.forEach((row) => {
+          const scene = getGlossaryScene(row);
+          const key = scene.toLowerCase();
+          counts.set(key, (counts.get(key) || 0) + 1);
+        });
+        glossarySceneCounts = counts;
+        glossarySceneCountsLoaded = true;
+        const { count, error } = await filterGlossaryQueryByScene(
+          sb.from("glossary").select("id", { count: "exact", head: true }),
+          SYNTHETIC_SCENE_FILTER,
+        );
+        if (error) throw error;
+        glossarySyntheticSceneCount = count || 0;
+        glossarySyntheticSceneCountLoaded = true;
+        renderGlossarySceneOptions();
+      }
+
+      function refreshGlossarySceneCounts() {
+        glossarySceneCountsLoaded = false;
+        glossarySyntheticSceneCountLoaded = false;
+        renderGlossarySceneOptions();
+        loadGlossarySceneCounts().catch((error) => {
+          console.error("Could not refresh glossary scene item counts:", error);
+          showStatus(
+            "gStatus",
+            "Could not refresh scene item counts: " + error.message,
+            false,
+          );
+        });
       }
 
       async function loadUsageLibrary() {
@@ -3782,7 +4174,9 @@
           `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
         const overrides = Object.entries(GLOSSARY_SCENE_OVERRIDES);
         const matchesScene = (value) =>
-          String(value).toLowerCase() === String(scene).toLowerCase();
+          scene === SYNTHETIC_SCENE_FILTER
+            ? isSyntheticSceneName(value)
+            : String(value).toLowerCase() === String(scene).toLowerCase();
         const sceneFilters =
           scene === SYNTHETIC_SCENE_FILTER
             ? [`scene.in.(${GLOSSARY_SYNTHETIC_SCENES.map(quote).join(",")})`]
@@ -3841,43 +4235,367 @@
         `;
       }
 
+      function getAllGlossaryScenes() {
+        return [
+          ...new Map(
+            [...GLOSSARY_SCENES, ...GLOSSARY_SYNTHETIC_SCENES]
+              .map((scene) => String(scene).trim())
+              .filter(Boolean)
+              .map((scene) => [scene.toLowerCase(), scene]),
+          ).values(),
+        ].sort(sortSceneNames);
+      }
+
+      function persistGlossarySceneLists() {
+        localStorage.setItem(
+          GLOSSARY_SCENE_PINS_KEY,
+          JSON.stringify(pinnedGlossaryScenes),
+        );
+        localStorage.setItem(
+          GLOSSARY_SCENE_RECENTS_KEY,
+          JSON.stringify(recentGlossaryScenes),
+        );
+      }
+
+      function normalizeGlossarySceneLists() {
+        const knownScenes = new Map(
+          getAllGlossaryScenes().map((scene) => [scene.toLowerCase(), scene]),
+        );
+        const uniqueKnown = (scenes) => {
+          const seen = new Set();
+          return scenes.reduce((result, scene) => {
+            const canonical = knownScenes.get(scene.toLowerCase());
+            if (canonical && !seen.has(canonical.toLowerCase())) {
+              seen.add(canonical.toLowerCase());
+              result.push(canonical);
+            }
+            return result;
+          }, []);
+        };
+        pinnedGlossaryScenes = uniqueKnown(pinnedGlossaryScenes).slice(0, 6);
+        const pinnedNames = new Set(
+          pinnedGlossaryScenes.map((scene) => scene.toLowerCase()),
+        );
+        recentGlossaryScenes = uniqueKnown(recentGlossaryScenes)
+          .filter((scene) => !pinnedNames.has(scene.toLowerCase()))
+          .slice(0, 4);
+        persistGlossarySceneLists();
+      }
+
+      function renderGlossarySceneShelf() {
+        const chips = document.getElementById("gSceneChips");
+        const activeScene = document.getElementById("gSceneFilter").value;
+        const isPinned = (scene) =>
+          pinnedGlossaryScenes.some(
+            (pinned) => pinned.toLowerCase() === scene.toLowerCase(),
+          );
+        const renderChip = (scene, pinned) => `
+          <div class="scene-shelf-chip${pinned ? " pinned" : ""}">
+            <button type="button" class="scene-shelf-select" data-scene-select="${escAttr(scene)}" aria-pressed="${activeScene.toLowerCase() === scene.toLowerCase()}">
+              <span aria-hidden="true">${pinned ? "★" : "◷"}</span>${esc(scene)}
+            </button>
+            <button type="button" class="scene-shelf-action" data-pin-scene="${escAttr(scene)}" aria-label="${pinned ? `Unpin ${escAttr(scene)}` : `Pin ${escAttr(scene)}`}" title="${pinned ? "Unpin scene" : "Pin scene"}">${pinned ? "×" : "☆"}</button>
+          </div>`;
+        const pinnedChips = pinnedGlossaryScenes
+          .map((scene) => renderChip(scene, true))
+          .join("");
+        const recentChips = recentGlossaryScenes
+          .filter((scene) => !isPinned(scene))
+          .map((scene) => renderChip(scene, false))
+          .join("");
+        chips.innerHTML = [
+          pinnedChips && `<div class="scene-shelf-group">${pinnedChips}</div>`,
+          pinnedChips &&
+            recentChips &&
+            '<span class="scene-shelf-divider" aria-hidden="true"></span>',
+          recentChips && `<div class="scene-shelf-group">${recentChips}</div>`,
+        ]
+          .filter(Boolean)
+          .join("");
+        document.getElementById("gSceneShelfEmpty").hidden =
+          pinnedGlossaryScenes.length + recentGlossaryScenes.length > 0;
+        const clearButton = document.getElementById("gSceneFilterClear");
+        clearButton.hidden = !activeScene;
+        clearButton.textContent = activeScene
+          ? `Showing ${
+              activeScene === SYNTHETIC_SCENE_FILTER
+                ? "All Synthetic Task"
+                : activeScene
+            } ×`
+          : "";
+      }
+
+      function recordGlossarySceneVisit(scene) {
+        if (
+          pinnedGlossaryScenes.some(
+            (pinned) => pinned.toLowerCase() === scene.toLowerCase(),
+          )
+        ) {
+          return;
+        }
+        recentGlossaryScenes = [
+          scene,
+          ...recentGlossaryScenes.filter(
+            (recent) => recent.toLowerCase() !== scene.toLowerCase(),
+          ),
+        ].slice(0, 4);
+        persistGlossarySceneLists();
+        renderGlossarySceneShelf();
+      }
+
+      function updateSceneBrowserPinButtons() {
+        document.querySelectorAll(".scene-browser-pin").forEach((button) => {
+          const scene = button.dataset.pinScene;
+          const pinned = pinnedGlossaryScenes.some(
+            (name) => name.toLowerCase() === scene.toLowerCase(),
+          );
+          button.textContent = pinned ? "★" : "☆";
+          button.setAttribute("aria-pressed", String(pinned));
+          button.setAttribute(
+            "aria-label",
+            `${pinned ? "Unpin" : "Pin"} ${scene}`,
+          );
+          button.title = pinned ? "Unpin scene" : "Pin scene";
+        });
+      }
+
+      function toggleGlossaryScenePin(scene) {
+        const index = pinnedGlossaryScenes.findIndex(
+          (name) => name.toLowerCase() === scene.toLowerCase(),
+        );
+        if (index >= 0) {
+          const [unpinned] = pinnedGlossaryScenes.splice(index, 1);
+          recentGlossaryScenes = [
+            unpinned,
+            ...recentGlossaryScenes.filter(
+              (recent) => recent.toLowerCase() !== unpinned.toLowerCase(),
+            ),
+          ].slice(0, 4);
+        } else {
+          const evicted = pinnedGlossaryScenes[5];
+          pinnedGlossaryScenes = [
+            scene,
+            ...pinnedGlossaryScenes.filter(
+              (name) => name.toLowerCase() !== scene.toLowerCase(),
+            ),
+          ].slice(0, 6);
+          recentGlossaryScenes = recentGlossaryScenes.filter(
+            (recent) =>
+              recent.toLowerCase() !== scene.toLowerCase() &&
+              (!evicted || recent.toLowerCase() !== evicted.toLowerCase()),
+          );
+          if (evicted) {
+            recentGlossaryScenes = [evicted, ...recentGlossaryScenes].slice(
+              0,
+              4,
+            );
+          }
+        }
+        persistGlossarySceneLists();
+        renderGlossarySceneShelf();
+        updateSceneBrowserPinButtons();
+      }
+
+      function selectGlossaryScene(scene, toggleIfActive = false) {
+        const input = document.getElementById("gSceneFilter");
+        const previousScene = input.value;
+        const nextScene =
+          toggleIfActive && previousScene.toLowerCase() === scene.toLowerCase()
+            ? ""
+            : scene;
+        input.value = nextScene;
+        if (nextScene && nextScene !== SYNTHETIC_SCENE_FILTER) {
+          recordGlossarySceneVisit(nextScene);
+        }
+        updateSceneBrowserSelection();
+        if (previousScene !== nextScene) {
+          loadGlossary();
+        } else {
+          applyGlossaryFilter();
+        }
+      }
+
+      function renameSavedGlossaryScene(previousName, nextName) {
+        const replace = (scenes) =>
+          scenes.map((scene) =>
+            scene.toLowerCase() === previousName.toLowerCase()
+              ? nextName
+              : scene,
+          );
+        pinnedGlossaryScenes = replace(pinnedGlossaryScenes);
+        recentGlossaryScenes = replace(recentGlossaryScenes);
+        persistGlossarySceneLists();
+      }
+
+      function filterSceneBrowserOptions(query) {
+        const normalizedQuery = query.trim().toLowerCase();
+        const picker = document.querySelector(
+          '[data-scene-picker="gSceneFilter"]',
+        );
+        let visibleCount = 0;
+        picker.querySelectorAll(".scene-browser-section").forEach((section) => {
+          let hasMatches = false;
+          section.querySelectorAll(".scene-browser-row").forEach((row) => {
+            const matches = row.dataset.sceneRow
+              .toLowerCase()
+              .includes(normalizedQuery);
+            row.hidden = !matches;
+            hasMatches = hasMatches || matches;
+            if (matches) visibleCount += 1;
+          });
+          section.hidden = !hasMatches;
+        });
+        picker.querySelector(".scene-browser-empty").hidden = visibleCount > 0;
+        picker.querySelectorAll("[data-scene-letter]").forEach((button) => {
+          const section = picker.querySelector(
+            `[data-scene-letter-section="${button.dataset.sceneLetter}"]`,
+          );
+          button.disabled = !section || section.hidden;
+        });
+      }
+
+      function updateSceneBrowserSelection() {
+        const picker = document.querySelector(
+          '[data-scene-picker="gSceneFilter"]',
+        );
+        const activeScene = picker.querySelector(".scene-picker-value").value;
+        picker.querySelector(".scene-picker-trigger").firstChild.textContent =
+          activeScene === SYNTHETIC_SCENE_FILTER
+            ? "All Synthetic Task"
+            : activeScene || "Browse scenes";
+        picker
+          .querySelectorAll("[data-scene], [data-scene-scope]")
+          .forEach((button) => {
+            const selected =
+              (button.dataset.scene ?? button.dataset.sceneScope)
+                .toLowerCase() === activeScene.toLowerCase();
+            button.classList.toggle("selected", selected);
+            button.setAttribute("aria-pressed", String(selected));
+          });
+        renderGlossarySceneShelf();
+        updateSceneBrowserPinButtons();
+      }
+
       function renderGlossarySceneOptions() {
         document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
           const valueInput = picker.querySelector(".scene-picker-value");
           const options = picker.querySelector(".scene-picker-options");
           const currentValue = valueInput.value;
           const isFilter = valueInput.id === "gSceneFilter";
+
+          if (isFilter) {
+            const scenes = getAllGlossaryScenes();
+            valueInput.value =
+              scenes.find(
+                (scene) => scene.toLowerCase() === currentValue.toLowerCase(),
+              ) || "";
+            if (glossaryScenesLoaded) normalizeGlossarySceneLists();
+            const byLetter = new Map();
+            scenes.forEach((scene) => {
+              const first = scene.charAt(0).toUpperCase();
+              const letter = /^[A-Z]$/.test(first) ? first : "#";
+              if (!byLetter.has(letter)) byLetter.set(letter, []);
+              byLetter.get(letter).push(scene);
+            });
+            const sections = [...byLetter.entries()]
+              .sort(([a], [b]) =>
+                a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b),
+              )
+              .map(
+                ([letter, names]) => `
+                  <section class="scene-browser-section" data-scene-letter-section="${letter}">
+                    <div class="scene-browser-letter">${letter}</div>
+                    ${names
+                      .map((scene) => {
+                        const pinned = pinnedGlossaryScenes.some(
+                          (name) => name.toLowerCase() === scene.toLowerCase(),
+                        );
+                        const type = isSyntheticSceneName(scene)
+                          ? "Synthetic"
+                          : "Regular";
+                        const count = glossarySceneCountsLoaded
+                          ? glossarySceneCounts.get(scene.toLowerCase()) || 0
+                          : "…";
+                        return `
+                          <div class="scene-browser-row" data-scene-row="${escAttr(scene)}">
+                            <button type="button" class="scene-browser-select${valueInput.value.toLowerCase() === scene.toLowerCase() ? " selected" : ""}" data-scene="${escAttr(scene)}" aria-pressed="${valueInput.value.toLowerCase() === scene.toLowerCase()}">
+                              <span class="scene-browser-name">${esc(scene)}</span>
+                              <span class="scene-browser-type${type === "Regular" ? " regular" : ""}">${type}</span>
+                              <span class="scene-browser-count">${count}</span>
+                            </button>
+                            <button type="button" class="scene-browser-pin" data-pin-scene="${escAttr(scene)}" aria-label="${pinned ? `Unpin ${escAttr(scene)}` : `Pin ${escAttr(scene)}`}" title="${pinned ? "Unpin scene" : "Pin scene"}" aria-pressed="${pinned}">${pinned ? "★" : "☆"}</button>
+                            <span class="scene-browser-actions">
+                              <button type="button" class="scene-chip-action" data-scene-edit="${escAttr(scene)}" aria-label="Edit ${escAttr(scene)}" title="Edit scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg></button>
+                              <button type="button" class="scene-chip-action delete" data-scene-delete="${escAttr(scene)}" aria-label="Delete ${escAttr(scene)}" title="Delete scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                            </span>
+                          </div>`;
+                      })
+                      .join("")}
+                  </section>`,
+              )
+              .join("");
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+            if (byLetter.has("#")) letters.push("#");
+            const sceneCounts = [...glossarySceneCounts.values()];
+            const allScenesCount = glossarySceneCountsLoaded
+              ? sceneCounts.reduce((total, count) => total + count, 0)
+              : "…";
+            const syntheticTaskCount = glossarySyntheticSceneCountLoaded
+              ? glossarySyntheticSceneCount
+              : "…";
+            options.innerHTML = `
+              <div class="scene-browser-scopes">
+                <button type="button" class="scene-browser-scope" data-scene-scope="" aria-pressed="${valueInput.value === ""}">
+                  <span>All scenes</span><span class="scene-browser-scope-count">${allScenesCount}</span>
+                </button>
+                <button type="button" class="scene-browser-scope" data-scene-scope="${SYNTHETIC_SCENE_FILTER}" aria-pressed="${valueInput.value === SYNTHETIC_SCENE_FILTER}">
+                  <span>All Synthetic Task</span><span class="scene-browser-scope-count">${syntheticTaskCount}</span>
+                </button>
+              </div>
+              <div class="scene-browser-layout">
+                <div class="scene-browser-list">${sections}<p class="scene-browser-empty" hidden>No scenes found.</p></div>
+                <nav class="scene-browser-index" aria-label="Jump to scene letter">
+                  ${letters
+                    .map(
+                      (letter) =>
+                        `<button type="button" data-scene-letter="${letter}" aria-label="Jump to ${letter}"${byLetter.has(letter) ? "" : " disabled"}>${letter}</button>`,
+                    )
+                    .join("")}
+                </nav>
+              </div>`;
+            updateSceneBrowserSelection();
+            filterSceneBrowserOptions(
+              picker.querySelector(".scene-picker-search").value,
+            );
+            return;
+          }
+
           const regularScenes = GLOSSARY_SCENES.filter(
             (scene) => !isSyntheticSceneName(scene),
           ).sort(sortSceneNames);
           const sceneOption = (scene) =>
-            `<div class="scene-chip"><button type="button" class="scene-picker-option${currentValue === scene ? " selected" : ""}" data-scene="${esc(scene)}" role="option" aria-selected="${currentValue === scene}">${esc(scene)}</button>${isFilter ? `<span class="scene-chip-actions"><button type="button" class="scene-chip-action" data-scene-edit="${esc(scene)}" aria-label="Edit ${esc(scene)}" title="Edit scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg></button><button type="button" class="scene-chip-action delete" data-scene-delete="${esc(scene)}" aria-label="Delete ${esc(scene)}" title="Delete scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></span>` : ""}</div>`;
-          const option = (scene) => sceneOption(scene);
-          const regularOptions = regularScenes.map(option).join("");
+            `<div class="scene-chip"><button type="button" class="scene-picker-option${currentValue === scene ? " selected" : ""}" data-scene="${esc(scene)}" role="option" aria-selected="${currentValue === scene}">${esc(scene)}</button></div>`;
+          const regularOptions = regularScenes.map(sceneOption).join("");
           const syntheticOptions = [...GLOSSARY_SYNTHETIC_SCENES]
             .sort(sortSceneNames)
-            .map(option)
+            .map(sceneOption)
             .join("");
           options.innerHTML =
-            `<button type="button" class="scene-picker-option scene-picker-all${currentValue === "" ? " selected" : ""}" data-scene="" role="option" aria-selected="${currentValue === ""}">${esc(isFilter ? "All scenes" : "Select a scene")}</button>` +
+            `<button type="button" class="scene-picker-option scene-picker-all${currentValue === "" ? " selected" : ""}" data-scene="" role="option" aria-selected="${currentValue === ""}">Select a scene</button>` +
             `<div class="scene-picker-regular">${regularOptions}</div>` +
-            `<details class="scene-picker-group" open><summary>Synthetic Task <span class="field-hint">${GLOSSARY_SYNTHETIC_SCENES.length} sub-scenes</span></summary><div class="scene-picker-options"><button type="button" class="scene-picker-option scene-picker-all${currentValue === SYNTHETIC_SCENE_FILTER ? " selected" : ""}" data-scene="${SYNTHETIC_SCENE_FILTER}" role="option" aria-selected="${currentValue === SYNTHETIC_SCENE_FILTER}">All Synthetic Task</button>${syntheticOptions}</div></details>`;
+            `<details class="scene-picker-group" open><summary>Synthetic Task <span class="field-hint">${GLOSSARY_SYNTHETIC_SCENES.length} sub-scenes</span></summary><div class="scene-picker-options">${syntheticOptions}</div></details>`;
           valueInput.value =
             currentValue === "" ||
-            (isFilter && currentValue === SYNTHETIC_SCENE_FILTER) ||
             [...GLOSSARY_SCENES, ...GLOSSARY_SYNTHETIC_SCENES].includes(
               currentValue,
             )
               ? currentValue
-              : isFilter
-                ? ""
-                : GLOSSARY_SCENES[0] || "";
+              : GLOSSARY_SCENES[0] || "";
           const selected = [
             ...options.querySelectorAll(".scene-picker-option"),
           ].find((button) => button.dataset.scene === valueInput.value);
           picker.querySelector(".scene-picker-trigger").firstChild.textContent =
-            selected?.textContent ||
-            (isFilter ? "All scenes" : "Select a scene");
+            selected?.textContent || "Select a scene";
         });
       }
 
@@ -3885,13 +4603,17 @@
         const picker = document.querySelector(`[data-scene-picker="${id}"]`);
         if (!picker) return;
         const input = picker.querySelector(".scene-picker-value");
+        if (id === "gSceneFilter") {
+          input.value = value;
+          updateSceneBrowserSelection();
+          return;
+        }
         const option = [
           ...picker.querySelectorAll(".scene-picker-option"),
         ].find((button) => button.dataset.scene === value);
         input.value = value;
         picker.querySelector(".scene-picker-trigger").firstChild.textContent =
-          option?.textContent ||
-          (id === "gSceneFilter" ? "All scenes" : "Select a scene");
+          option?.textContent || "Select a scene";
         picker.querySelectorAll(".scene-picker-option").forEach((button) => {
           const selected = button === option;
           button.classList.toggle("selected", selected);
@@ -3946,7 +4668,23 @@
             ].map((scene) => [scene.toLowerCase(), scene]),
           ).values(),
         ];
+        glossaryScenesLoaded = true;
+        normalizeGlossarySceneLists();
         renderGlossarySceneOptions();
+        glossarySceneCountsLoaded = false;
+        try {
+          await loadGlossarySceneCounts();
+        } catch (countError) {
+          console.error(
+            "Could not load glossary scene item counts:",
+            countError,
+          );
+          showStatus(
+            "gStatus",
+            "Could not load scene item counts: " + countError.message,
+            false,
+          );
+        }
         if (
           location.hash === "#usage" &&
           usageLibraryCache &&
@@ -4049,8 +4787,7 @@
           return;
         }
         const sortedItems = [...items].sort((a, b) => {
-          const getTimestamp = (item) =>
-            Date.parse(item.updated_at || item.created_at || "") || 0;
+          const getTimestamp = (item) => Date.parse(item.created_at || "") || 0;
           return getTimestamp(b) - getTimestamp(a);
         });
         const sortedItemsHtml = sortedItems
@@ -4058,8 +4795,7 @@
             const scene = getGlossaryScene(it);
             const thumbnailUrl = it.thumb_url || it.photo_url;
             const fullUrl = it.photo_url || it.thumb_url;
-            const sortTimestamp =
-              Date.parse(it.updated_at || it.created_at || "") || 0;
+            const sortTimestamp = Date.parse(it.created_at || "") || 0;
             return `
     <div class="g-item" data-scene="${esc(scene)}" data-search="${esc((it.name + " " + (it.note || "") + " " + scene).toLowerCase())}" data-id="${it.id}" data-sort-timestamp="${sortTimestamp}">
       <button class="g-overflow" data-overflow="${it.id}" aria-label="Open actions for ${esc(it.name)}" title="More actions"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
@@ -4070,7 +4806,7 @@
       </div>
       <div class="g-thumb${fullUrl ? " clickable" : ""}${thumbnailUrl ? " is-loading" : ""}"${fullUrl ? ` data-lightbox-src="${esc(fullUrl)}" data-lightbox-alt="${esc(it.name)}"` : ""}>${thumbnailUrl ? `<img src="${esc(thumbnailUrl)}" alt="${esc(it.name)}" loading="lazy" decoding="async"><span class="g-thumb-placeholder" aria-hidden="true"></span><span class="g-thumb-error" role="status" hidden>Image unavailable</span>` : `<div class="noimg">no photo yet</div>`}</div>
       <div class="g-name">${esc(it.name)}</div>
-      <div class="g-scene"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5" fill="var(--paper)"/></svg>${esc(scene)}</div>
+      <div class="g-scene"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5" fill="var(--paper)"/></svg><span>${esc(scene)}</span></div>
       ${it.note ? `<div class="g-note">${esc(it.note)}</div>` : ""}
     </div>
   `;
@@ -4090,8 +4826,9 @@
         applyGlossaryFilter();
         updateGlossaryPagination();
 
-        grid.querySelectorAll(".g-thumb img:not([data-load-handled])").forEach(
-          (image) => {
+        grid
+          .querySelectorAll(".g-thumb img:not([data-load-handled])")
+          .forEach((image) => {
             const thumb = image.closest(".g-thumb");
             image.dataset.loadHandled = "true";
             image.addEventListener("load", () => {
@@ -4112,8 +4849,7 @@
                 thumb.querySelector(".g-thumb-error").hidden = false;
               }
             }
-          },
-        );
+          });
 
         grid.querySelectorAll("[data-edit]").forEach((btn) => {
           btn.onclick = () => {
@@ -4204,20 +4940,80 @@
         const pickerPanel = picker.querySelector(".scene-picker-panel");
         const valueInput = picker.querySelector(".scene-picker-value");
         const search = picker.querySelector(".scene-picker-search");
+        const isSceneBrowser = valueInput.id === "gSceneFilter";
+        const closePicker = () => {
+          pickerPanel.hidden = true;
+          picker.classList.remove("open");
+          trigger.setAttribute("aria-expanded", "false");
+        };
         trigger.onclick = () => {
           const isOpen = !pickerPanel.hidden;
           document.querySelectorAll(".scene-picker-panel").forEach((panel) => {
             panel.hidden = true;
             panel.closest(".scene-picker").classList.remove("open");
+            panel
+              .closest(".scene-picker")
+              .querySelector(".scene-picker-trigger")
+              .setAttribute("aria-expanded", "false");
           });
           pickerPanel.hidden = isOpen;
           picker.classList.toggle("open", !isOpen);
           trigger.setAttribute("aria-expanded", String(!isOpen));
-          if (!isOpen) search.focus();
+          if (!isOpen) {
+            if (isSceneBrowser) {
+              const triggerRect = trigger.getBoundingClientRect();
+              const spaceBelow =
+                window.innerHeight - triggerRect.bottom - 12;
+              const spaceAbove = triggerRect.top - 12;
+              const opensAbove = spaceBelow < 360 && spaceAbove > spaceBelow;
+              const availableHeight = Math.max(
+                140,
+                opensAbove ? spaceAbove : spaceBelow,
+              );
+              pickerPanel.classList.toggle("opens-above", opensAbove);
+              pickerPanel.style.setProperty(
+                "--scene-browser-available-height",
+                `${availableHeight}px`,
+              );
+              search.value = "";
+              filterSceneBrowserOptions("");
+            }
+            search.focus();
+          }
         };
         picker.addEventListener("click", (event) => {
           if (event.target.closest("[data-scene-edit], [data-scene-delete]")) {
             event.preventDefault();
+            if (isSceneBrowser) closePicker();
+            return;
+          }
+          const pin = event.target.closest("[data-pin-scene]");
+          if (pin) {
+            event.preventDefault();
+            event.stopPropagation();
+            toggleGlossaryScenePin(pin.dataset.pinScene);
+            return;
+          }
+          const sceneScope = event.target.closest("[data-scene-scope]");
+          if (isSceneBrowser && sceneScope) {
+            selectGlossaryScene(sceneScope.dataset.sceneScope);
+            closePicker();
+            trigger.focus();
+            return;
+          }
+          const jump = event.target.closest("[data-scene-letter]");
+          if (jump) {
+            const section = picker.querySelector(
+              `[data-scene-letter-section="${jump.dataset.sceneLetter}"]`,
+            );
+            section?.scrollIntoView({ block: "start" });
+            return;
+          }
+          const sceneButton = event.target.closest(".scene-browser-select");
+          if (isSceneBrowser && sceneButton) {
+            selectGlossaryScene(sceneButton.dataset.scene);
+            closePicker();
+            trigger.focus();
             return;
           }
           const option = event.target.closest(".scene-picker-option");
@@ -4230,9 +5026,7 @@
             button.classList.toggle("selected", selected);
             button.setAttribute("aria-selected", String(selected));
           });
-          pickerPanel.hidden = true;
-          picker.classList.remove("open");
-          trigger.setAttribute("aria-expanded", "false");
+          closePicker();
           if (valueInput.id === "gSceneFilter") {
             if (previousValue !== valueInput.value) {
               loadGlossary();
@@ -4243,6 +5037,10 @@
         });
         search.addEventListener("input", () => {
           const query = search.value.toLowerCase().trim();
+          if (isSceneBrowser) {
+            filterSceneBrowserOptions(query);
+            return;
+          }
           picker.querySelectorAll(".scene-picker-group").forEach((group) => {
             let visible = false;
             group.querySelectorAll(".scene-picker-option").forEach((button) => {
@@ -4260,14 +5058,67 @@
               !button.textContent.toLowerCase().includes(query);
           });
         });
+        if (isSceneBrowser) {
+          search.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+              const firstMatch = picker.querySelector(
+                ".scene-browser-row:not([hidden]) .scene-browser-select",
+              );
+              if (!search.value.trim() || !firstMatch) return;
+              event.preventDefault();
+              selectGlossaryScene(firstMatch.dataset.scene);
+              closePicker();
+              trigger.focus();
+            } else if (event.key === "ArrowDown") {
+              const firstMatch = picker.querySelector(
+                ".scene-browser-row:not([hidden]) .scene-browser-select",
+              );
+              if (firstMatch) {
+                event.preventDefault();
+                firstMatch.focus();
+              }
+            }
+          });
+        }
       });
+      document
+        .getElementById("gSceneChips")
+        .addEventListener("click", (event) => {
+          const pin = event.target.closest("[data-pin-scene]");
+          if (pin) {
+            toggleGlossaryScenePin(pin.dataset.pinScene);
+            return;
+          }
+          const select = event.target.closest("[data-scene-select]");
+          if (select) selectGlossaryScene(select.dataset.sceneSelect, true);
+        });
+      document.getElementById("gSceneFilterClear").onclick = () => {
+        selectGlossaryScene("");
+      };
       document.addEventListener("click", (event) => {
         if (!event.target.closest("[data-scene-picker]")) {
           document.querySelectorAll(".scene-picker-panel").forEach((panel) => {
             panel.hidden = true;
-            panel.closest(".scene-picker").classList.remove("open");
+            const picker = panel.closest(".scene-picker");
+            picker.classList.remove("open");
+            picker
+              .querySelector(".scene-picker-trigger")
+              .setAttribute("aria-expanded", "false");
           });
         }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const picker = document.querySelector(
+          '[data-scene-picker="gSceneFilter"]',
+        );
+        const panel = picker.querySelector(".scene-picker-panel");
+        if (panel.hidden) return;
+        panel.hidden = true;
+        picker.classList.remove("open");
+        const trigger = picker.querySelector(".scene-picker-trigger");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.focus();
       });
 
       const gSceneEditModal = document.getElementById("gSceneEditModal");
@@ -4288,8 +5139,10 @@
       };
       const openSceneDelete = (name) => {
         pendingSceneDelete = name;
-        document.getElementById("gSceneDeleteMessage").textContent =
-          `"${name}" will be removed from the scene list. This action cannot be undone.`;
+        const count = glossarySceneCounts.get(name.toLowerCase()) || 0;
+        document.getElementById("gSceneDeleteMessage").textContent = count
+          ? `"${name}" and its ${count} item${count === 1 ? "" : "s"} (including photos) will be permanently deleted. This cannot be undone.`
+          : `"${name}" will be removed from the scene list. This cannot be undone.`;
         gSceneDeleteModal.hidden = false;
       };
       document.addEventListener("click", (event) => {
@@ -4339,13 +5192,13 @@
               "Could not update glossary items for scene: " +
                 itemsError.message +
                 (rollbackError
-                  ? " Scene name rollback also failed: " +
-                    rollbackError.message
+                  ? " Scene name rollback also failed: " + rollbackError.message
                   : ""),
               false,
             );
             return;
           }
+          renameSavedGlossaryScene(original, name);
           if (document.getElementById("gSceneFilter").value === original) {
             setScenePickerValue("gSceneFilter", name);
           }
@@ -4403,8 +5256,8 @@
           await deleteStorageUrls(item.photo_url, item.thumb_url);
         }
         closeSceneDelete();
-        await loadGlossary();
         await loadGlossaryScenes();
+        await loadGlossary();
         showStatus("gStatus", "Scene and its glossary items deleted.", true);
       };
       document.addEventListener("keydown", (event) => {
@@ -4668,6 +5521,7 @@
         closeGlossaryDelete();
         showStatus("gStatus", "Item removed.", true);
         loadGlossary();
+        refreshGlossarySceneCounts();
       };
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !gDeleteModal.hidden) closeGlossaryDelete();
@@ -4709,6 +5563,7 @@
             closeGlossaryEdit();
             showStatus("gStatus", "Item updated.", true);
             loadGlossary();
+            refreshGlossarySceneCounts();
           } catch (err) {
             showStatus(
               "gStatus",
@@ -4762,6 +5617,7 @@
           closeGlossaryForm();
           showStatus("gStatus", "Item added.", true);
           loadGlossary();
+          refreshGlossarySceneCounts();
         } catch (err) {
           showStatus(
             "gStatus",
