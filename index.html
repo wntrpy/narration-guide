@@ -1477,13 +1477,25 @@
         border-radius: 12px;
         border-color: rgb(255 255 255 / 35%);
       }
+      .scene-picker-panel.scene-browser-panel {
+        width: min(540px, calc(100vw - 32px));
+        max-height: min(
+          460px,
+          var(--scene-browser-available-height, calc(100vh - 100px))
+        );
+        overflow: hidden;
+      }
+      .scene-picker-panel.scene-browser-panel.opens-above {
+        top: auto;
+        bottom: calc(100% + 6px);
+      }
       .glossary-toolbar .scene-picker-panel.opens-above {
         top: auto;
         bottom: calc(100% + 6px);
       }
-      .glossary-toolbar
-        [data-scene-picker="gSceneFilter"]
-        .scene-picker-options {
+      .glossary-toolbar [data-scene-picker="gSceneFilter"] .scene-picker-options,
+      [data-scene-picker="gScene"] .scene-picker-options,
+      [data-scene-picker="gEditScene"] .scene-picker-options {
         display: block;
       }
       .scene-browser-layout {
@@ -3070,7 +3082,10 @@
       }
 
       function scenePickerMarkup(id, label, placeholder) {
-        const isSceneBrowser = id === "gSceneFilter";
+        const isSceneBrowser = ["gSceneFilter", "gScene", "gEditScene"].includes(
+          id,
+        );
+        const isGlossarySceneFilter = id === "gSceneFilter";
         const searchMarkup = `<input class="scene-picker-search" type="search" placeholder="${isSceneBrowser ? "Find a scene..." : "Search scenes"}" aria-label="Search scenes">`;
         const searchControl = isSceneBrowser
           ? `<div class="scene-picker-search-wrap">${searchMarkup}<button type="button" class="search-clear scene-picker-search-clear" aria-label="Clear scene search" title="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`
@@ -3078,7 +3093,7 @@
         return `<div class="scene-picker" data-scene-picker="${id}">
   <button type="button" class="scene-picker-trigger" aria-haspopup="${isSceneBrowser ? "dialog" : "listbox"}" aria-expanded="false">${esc(placeholder)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
   <input class="scene-picker-value" id="${id}"${label ? ` aria-label="${esc(label)}"` : ""}>
-  <div class="scene-picker-panel"${isSceneBrowser ? ' role="dialog" aria-label="Browse scenes"' : ""} hidden>
+  <div class="scene-picker-panel${isSceneBrowser ? " scene-browser-panel" : ""}"${isSceneBrowser ? ` role="dialog" aria-label="${isGlossarySceneFilter ? "Browse scenes" : "Select a scene"}"` : ""} hidden>
     ${searchControl}
     <div class="scene-picker-options"${isSceneBrowser ? "" : ' role="listbox"'}></div>
   </div>
@@ -4468,11 +4483,14 @@
         persistGlossarySceneLists();
       }
 
-      function filterSceneBrowserOptions(query) {
-        const normalizedQuery = query.trim().toLowerCase();
-        const picker = document.querySelector(
+      function filterSceneBrowserOptions(
+        query,
+        picker = document.querySelector(
           '[data-scene-picker="gSceneFilter"]',
-        );
+        ),
+      ) {
+        if (!picker) return;
+        const normalizedQuery = query.trim().toLowerCase();
         let visibleCount = 0;
         picker.querySelectorAll(".scene-browser-section").forEach((section) => {
           let hasMatches = false;
@@ -4508,8 +4526,9 @@
           .querySelectorAll("[data-scene], [data-scene-scope]")
           .forEach((button) => {
             const selected =
-              (button.dataset.scene ?? button.dataset.sceneScope)
-                .toLowerCase() === activeScene.toLowerCase();
+              (
+                button.dataset.scene ?? button.dataset.sceneScope
+              ).toLowerCase() === activeScene.toLowerCase();
             button.classList.toggle("selected", selected);
             button.setAttribute("aria-pressed", String(selected));
           });
@@ -4523,14 +4542,28 @@
           const options = picker.querySelector(".scene-picker-options");
           const currentValue = valueInput.value;
           const isFilter = valueInput.id === "gSceneFilter";
+          const isSceneBrowser = [
+            "gSceneFilter",
+            "gScene",
+            "gEditScene",
+          ].includes(valueInput.id);
 
-          if (isFilter) {
+          if (isSceneBrowser) {
             const scenes = getAllGlossaryScenes();
-            valueInput.value =
-              scenes.find(
-                (scene) => scene.toLowerCase() === currentValue.toLowerCase(),
-              ) || "";
-            if (glossaryScenesLoaded) normalizeGlossarySceneLists();
+            if (isFilter) {
+              valueInput.value =
+                scenes.find(
+                  (scene) =>
+                    scene.toLowerCase() === currentValue.toLowerCase(),
+                ) || "";
+              if (glossaryScenesLoaded) normalizeGlossarySceneLists();
+            } else if (currentValue) {
+              valueInput.value =
+                scenes.find(
+                  (scene) =>
+                    scene.toLowerCase() === currentValue.toLowerCase(),
+                ) || "";
+            }
             const byLetter = new Map();
             scenes.forEach((scene) => {
               const first = scene.charAt(0).toUpperCase();
@@ -4538,6 +4571,13 @@
               if (!byLetter.has(letter)) byLetter.set(letter, []);
               byLetter.get(letter).push(scene);
             });
+            const sceneManagementActions = (scene) =>
+              isFilter
+                ? `<span class="scene-browser-actions">
+                    <button type="button" class="scene-chip-action" data-scene-edit="${escAttr(scene)}" aria-label="Edit ${escAttr(scene)}" title="Edit scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg></button>
+                    <button type="button" class="scene-chip-action delete" data-scene-delete="${escAttr(scene)}" aria-label="Delete ${escAttr(scene)}" title="Delete scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                  </span>`
+                : "";
             const sections = [...byLetter.entries()]
               .sort(([a], [b]) =>
                 a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b),
@@ -4565,10 +4605,7 @@
                               <span class="scene-browser-count">${count}</span>
                             </button>
                             <button type="button" class="scene-browser-pin" data-pin-scene="${escAttr(scene)}" aria-label="${pinned ? `Unpin ${escAttr(scene)}` : `Pin ${escAttr(scene)}`}" title="${pinned ? "Unpin scene" : "Pin scene"}" aria-pressed="${pinned}">${pinned ? "★" : "☆"}</button>
-                            <span class="scene-browser-actions">
-                              <button type="button" class="scene-chip-action" data-scene-edit="${escAttr(scene)}" aria-label="Edit ${escAttr(scene)}" title="Edit scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 16.5-.75 3.25 3.25-.75L18.8 6.7a2.12 2.12 0 0 0-3-3L4 16.5Z"/><path d="m14.5 5.5 3 3"/></svg></button>
-                              <button type="button" class="scene-chip-action delete" data-scene-delete="${escAttr(scene)}" aria-label="Delete ${escAttr(scene)}" title="Delete scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-                            </span>
+                            ${sceneManagementActions(scene)}
                           </div>`;
                       })
                       .join("")}
@@ -4585,14 +4622,15 @@
               ? glossarySyntheticSceneCount
               : "…";
             options.innerHTML = `
-              <div class="scene-browser-scopes">
-                <button type="button" class="scene-browser-scope" data-scene-scope="" aria-pressed="${valueInput.value === ""}">
-                  <span>All scenes</span><span class="scene-browser-scope-count">${allScenesCount}</span>
-                </button>
-                <button type="button" class="scene-browser-scope" data-scene-scope="${SYNTHETIC_SCENE_FILTER}" aria-pressed="${valueInput.value === SYNTHETIC_SCENE_FILTER}">
-                  <span>All Synthetic Task</span><span class="scene-browser-scope-count">${syntheticTaskCount}</span>
-                </button>
-              </div>
+              ${isFilter ? `
+                <div class="scene-browser-scopes">
+                  <button type="button" class="scene-browser-scope" data-scene-scope="" aria-pressed="${valueInput.value === ""}">
+                    <span>All scenes</span><span class="scene-browser-scope-count">${allScenesCount}</span>
+                  </button>
+                  <button type="button" class="scene-browser-scope" data-scene-scope="${SYNTHETIC_SCENE_FILTER}" aria-pressed="${valueInput.value === SYNTHETIC_SCENE_FILTER}">
+                    <span>All Synthetic Task</span><span class="scene-browser-scope-count">${syntheticTaskCount}</span>
+                  </button>
+                </div>` : ""}
               <div class="scene-browser-layout">
                 <div class="scene-browser-list">${sections}<div class="scene-browser-empty" hidden><img src="img/empty%20state%20-%20scene.png" alt="Nothing here. Try looking at a different scene."></div></div>
                 <nav class="scene-browser-index" aria-label="Jump to scene letter">
@@ -4604,9 +4642,16 @@
                     .join("")}
                 </nav>
               </div>`;
-            updateSceneBrowserSelection();
+            if (isFilter) {
+              updateSceneBrowserSelection();
+            } else {
+              picker.querySelector(
+                ".scene-picker-trigger",
+              ).firstChild.textContent = valueInput.value || "Select a scene";
+            }
             filterSceneBrowserOptions(
               picker.querySelector(".scene-picker-search").value,
+              picker,
             );
             return;
           }
@@ -4647,6 +4692,23 @@
         if (id === "gSceneFilter") {
           input.value = value;
           updateSceneBrowserSelection();
+          return;
+        }
+        if (["gScene", "gEditScene"].includes(id)) {
+          const scene = getAllGlossaryScenes().find(
+            (name) => name.toLowerCase() === value.toLowerCase(),
+          );
+          input.value = scene || "";
+          picker.querySelector(".scene-picker-trigger").firstChild.textContent =
+            scene || "Select a scene";
+          picker
+            .querySelectorAll(".scene-browser-select")
+            .forEach((button) => {
+              const selected =
+                button.dataset.scene.toLowerCase() === input.value.toLowerCase();
+              button.classList.toggle("selected", selected);
+              button.setAttribute("aria-pressed", String(selected));
+            });
           return;
         }
         const option = [
@@ -4976,13 +5038,35 @@
         gSearchInput.focus();
       };
       syncGlossarySearchClear();
+      function selectScenePickerScene(picker, scene) {
+        const valueInput = picker.querySelector(".scene-picker-value");
+        if (valueInput.id === "gSceneFilter") {
+          selectGlossaryScene(scene);
+          return;
+        }
+        valueInput.value = scene;
+        picker.querySelector(".scene-picker-trigger").firstChild.textContent =
+          scene || "Select a scene";
+        picker.querySelectorAll(".scene-browser-select").forEach((button) => {
+          const selected =
+            button.dataset.scene.toLowerCase() === scene.toLowerCase();
+          button.classList.toggle("selected", selected);
+          button.setAttribute("aria-pressed", String(selected));
+        });
+      }
+
       document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
         const trigger = picker.querySelector(".scene-picker-trigger");
         const pickerPanel = picker.querySelector(".scene-picker-panel");
         const valueInput = picker.querySelector(".scene-picker-value");
         const search = picker.querySelector(".scene-picker-search");
         const searchClear = picker.querySelector(".scene-picker-search-clear");
-        const isSceneBrowser = valueInput.id === "gSceneFilter";
+        const isSceneBrowser = [
+          "gSceneFilter",
+          "gScene",
+          "gEditScene",
+        ].includes(valueInput.id);
+        const isGlossarySceneFilter = valueInput.id === "gSceneFilter";
         const closePicker = () => {
           pickerPanel.hidden = true;
           picker.classList.remove("open");
@@ -5004,9 +5088,19 @@
           if (!isOpen) {
             if (isSceneBrowser) {
               const triggerRect = trigger.getBoundingClientRect();
+              const modalPanel = picker.closest(".form-modal-panel");
+              const modalBounds = modalPanel?.getBoundingClientRect();
               const spaceBelow =
-                window.innerHeight - triggerRect.bottom - 12;
-              const spaceAbove = triggerRect.top - 12;
+                Math.min(
+                  window.innerHeight,
+                  modalBounds?.bottom ?? window.innerHeight,
+                ) -
+                triggerRect.bottom -
+                12;
+              const spaceAbove =
+                triggerRect.top -
+                Math.max(0, modalBounds?.top ?? 0) -
+                12;
               const opensAbove = spaceBelow < 360 && spaceAbove > spaceBelow;
               const availableHeight = Math.max(
                 140,
@@ -5019,7 +5113,7 @@
               );
               search.value = "";
               searchClear.classList.remove("show");
-              filterSceneBrowserOptions("");
+              filterSceneBrowserOptions("", picker);
             }
             search.focus();
           }
@@ -5043,7 +5137,7 @@
             return;
           }
           const sceneScope = event.target.closest("[data-scene-scope]");
-          if (isSceneBrowser && sceneScope) {
+          if (isGlossarySceneFilter && sceneScope) {
             selectGlossaryScene(sceneScope.dataset.sceneScope);
             closePicker();
             trigger.focus();
@@ -5059,7 +5153,7 @@
           }
           const sceneButton = event.target.closest(".scene-browser-select");
           if (isSceneBrowser && sceneButton) {
-            selectGlossaryScene(sceneButton.dataset.scene);
+            selectScenePickerScene(picker, sceneButton.dataset.scene);
             closePicker();
             trigger.focus();
             return;
@@ -5087,7 +5181,7 @@
           searchClear?.classList.toggle("show", search.value.length > 0);
           const query = search.value.toLowerCase().trim();
           if (isSceneBrowser) {
-            filterSceneBrowserOptions(query);
+            filterSceneBrowserOptions(query, picker);
             return;
           }
           picker.querySelectorAll(".scene-picker-group").forEach((group) => {
@@ -5115,7 +5209,7 @@
               );
               if (!search.value.trim() || !firstMatch) return;
               event.preventDefault();
-              selectGlossaryScene(firstMatch.dataset.scene);
+              selectScenePickerScene(picker, firstMatch.dataset.scene);
               closePicker();
               trigger.focus();
             } else if (event.key === "ArrowDown") {
