@@ -1493,7 +1493,9 @@
         top: auto;
         bottom: calc(100% + 6px);
       }
-      .glossary-toolbar [data-scene-picker="gSceneFilter"] .scene-picker-options,
+      .glossary-toolbar
+        [data-scene-picker="gSceneFilter"]
+        .scene-picker-options,
       [data-scene-picker="gScene"] .scene-picker-options,
       [data-scene-picker="gEditScene"] .scene-picker-options {
         display: block;
@@ -1663,6 +1665,9 @@
         gap: 1px;
         overflow-y: auto;
       }
+      .scene-browser-index[hidden] {
+        display: none;
+      }
       .scene-browser-index button {
         width: 18px;
         padding: 0;
@@ -1683,13 +1688,54 @@
       }
       .scene-browser-empty {
         display: flex;
+        align-items: center;
         justify-content: center;
-        padding: 10px 6px;
+        gap: 18px;
+        padding: 18px 12px;
       }
-      .scene-browser-empty img {
+      .scene-browser-empty-art {
+        width: 120px;
+        height: 120px;
+        flex: 0 0 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .scene-browser-empty-art img {
         display: block;
-        width: min(280px, 100%);
+        width: 100%;
+        flex-shrink: 0;
+        max-width: none;
         height: auto;
+      }
+      .scene-browser-empty-content {
+        min-width: 0;
+        flex: 1;
+      }
+      .scene-browser-empty-content h3 {
+        margin: 0 0 4px;
+        font-size: 0.95rem;
+      }
+      .scene-browser-empty-content p {
+        margin: 0;
+        color: var(--ink-soft);
+        font-size: 0.84rem;
+      }
+      .scene-browser-empty-add {
+        margin-top: 10px;
+        white-space: normal;
+      }
+      @media (max-width: 560px) {
+        .scene-browser-empty {
+          gap: 10px;
+          padding: 14px 6px;
+        }
+        .scene-browser-empty-art {
+          width: 92px;
+          height: 92px;
+          flex-basis: 92px;
+        }
       }
       .glossary-pagination {
         display: flex;
@@ -2200,6 +2246,8 @@
       .glossary-empty-state {
         grid-column: 1 / -1;
         display: flex;
+        flex-direction: column;
+        align-items: center;
         justify-content: center;
         padding: 20px 12px;
       }
@@ -2207,6 +2255,47 @@
         display: block;
         width: min(320px, 100%);
         height: auto;
+      }
+      .glossary-empty-content {
+        width: min(100%, 560px);
+        margin-top: 24px;
+        text-align: center;
+      }
+      .glossary-empty-content h2 {
+        margin: 0 0 6px;
+        font-size: 1.05rem;
+      }
+      .glossary-empty-content p {
+        margin: 0;
+        color: var(--ink-soft);
+        line-height: 1.5;
+      }
+      .glossary-empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .glossary-empty-actions button {
+        max-width: 100%;
+      }
+      @media (max-height: 760px) {
+        .glossary-empty-state {
+          padding: 12px;
+        }
+        .glossary-empty-state img {
+          width: min(240px, 42vh, 100%);
+        }
+        .glossary-empty-content {
+          margin-top: 16px;
+        }
+        .glossary-empty-actions {
+          margin-top: 12px;
+        }
+        .glossary-pagination {
+          margin: 10px 0;
+        }
       }
       .status-msg {
         font-size: 0.85rem;
@@ -3082,9 +3171,11 @@
       }
 
       function scenePickerMarkup(id, label, placeholder) {
-        const isSceneBrowser = ["gSceneFilter", "gScene", "gEditScene"].includes(
-          id,
-        );
+        const isSceneBrowser = [
+          "gSceneFilter",
+          "gScene",
+          "gEditScene",
+        ].includes(id);
         const isGlossarySceneFilter = id === "gSceneFilter";
         const searchMarkup = `<input class="scene-picker-search" type="search" placeholder="${isSceneBrowser ? "Find a scene..." : "Search scenes"}" aria-label="Search scenes">`;
         const searchControl = isSceneBrowser
@@ -4485,9 +4576,7 @@
 
       function filterSceneBrowserOptions(
         query,
-        picker = document.querySelector(
-          '[data-scene-picker="gSceneFilter"]',
-        ),
+        picker = document.querySelector('[data-scene-picker="gSceneFilter"]'),
       ) {
         if (!picker) return;
         const normalizedQuery = query.trim().toLowerCase();
@@ -4504,7 +4593,25 @@
           });
           section.hidden = !hasMatches;
         });
-        picker.querySelector(".scene-browser-empty").hidden = visibleCount > 0;
+        const emptyState = picker.querySelector(".scene-browser-empty");
+        emptyState.hidden = visibleCount > 0;
+        const sceneIndex = picker.querySelector(".scene-browser-index");
+        sceneIndex.hidden = visibleCount === 0;
+        if (visibleCount === 0) {
+          const searchText = picker
+            .querySelector(".scene-picker-search")
+            .value.trim();
+          emptyState.querySelector("h3").textContent = searchText
+            ? `Gripper can't find “${searchText}”`
+            : "No scenes available";
+          emptyState.querySelector("p").textContent = searchText
+            ? "Check the spelling, or add it as a new scene."
+            : "Create a scene to get started.";
+          emptyState.querySelector("[data-scene-empty-add]").textContent =
+            searchText
+              ? `+ Add “${searchText}” as a new scene`
+              : "+ Add a new scene";
+        }
         picker.querySelectorAll("[data-scene-letter]").forEach((button) => {
           const section = picker.querySelector(
             `[data-scene-letter-section="${button.dataset.sceneLetter}"]`,
@@ -4553,15 +4660,13 @@
             if (isFilter) {
               valueInput.value =
                 scenes.find(
-                  (scene) =>
-                    scene.toLowerCase() === currentValue.toLowerCase(),
+                  (scene) => scene.toLowerCase() === currentValue.toLowerCase(),
                 ) || "";
               if (glossaryScenesLoaded) normalizeGlossarySceneLists();
             } else if (currentValue) {
               valueInput.value =
                 scenes.find(
-                  (scene) =>
-                    scene.toLowerCase() === currentValue.toLowerCase(),
+                  (scene) => scene.toLowerCase() === currentValue.toLowerCase(),
                 ) || "";
             }
             const byLetter = new Map();
@@ -4622,7 +4727,9 @@
               ? glossarySyntheticSceneCount
               : "…";
             options.innerHTML = `
-              ${isFilter ? `
+              ${
+                isFilter
+                  ? `
                 <div class="scene-browser-scopes">
                   <button type="button" class="scene-browser-scope" data-scene-scope="" aria-pressed="${valueInput.value === ""}">
                     <span>All scenes</span><span class="scene-browser-scope-count">${allScenesCount}</span>
@@ -4630,9 +4737,18 @@
                   <button type="button" class="scene-browser-scope" data-scene-scope="${SYNTHETIC_SCENE_FILTER}" aria-pressed="${valueInput.value === SYNTHETIC_SCENE_FILTER}">
                     <span>All Synthetic Task</span><span class="scene-browser-scope-count">${syntheticTaskCount}</span>
                   </button>
-                </div>` : ""}
+                </div>`
+                  : ""
+              }
               <div class="scene-browser-layout">
-                <div class="scene-browser-list">${sections}<div class="scene-browser-empty" hidden><img src="img/empty%20state%20-%20scene.png" alt="Nothing here. Try looking at a different scene."></div></div>
+                  <div class="scene-browser-list">${sections}<div class="scene-browser-empty" hidden>
+                    <div class="scene-browser-empty-art"><img src="img/empty%20state%20-%20scene.png" alt="" aria-hidden="true"></div>
+                    <div class="scene-browser-empty-content">
+                      <h3></h3>
+                      <p></p>
+                      <button type="button" class="primarybtn scene-browser-empty-add" data-scene-empty-add></button>
+                    </div>
+                  </div></div>
                 <nav class="scene-browser-index" aria-label="Jump to scene letter">
                   ${letters
                     .map(
@@ -4701,14 +4817,12 @@
           input.value = scene || "";
           picker.querySelector(".scene-picker-trigger").firstChild.textContent =
             scene || "Select a scene";
-          picker
-            .querySelectorAll(".scene-browser-select")
-            .forEach((button) => {
-              const selected =
-                button.dataset.scene.toLowerCase() === input.value.toLowerCase();
-              button.classList.toggle("selected", selected);
-              button.setAttribute("aria-pressed", String(selected));
-            });
+          picker.querySelectorAll(".scene-browser-select").forEach((button) => {
+            const selected =
+              button.dataset.scene.toLowerCase() === input.value.toLowerCase();
+            button.classList.toggle("selected", selected);
+            button.setAttribute("aria-pressed", String(selected));
+          });
           return;
         }
         const option = [
@@ -4879,12 +4993,37 @@
         const grid = document.getElementById("gGrid");
         if (!items.length && !append) {
           grid.removeAttribute("aria-busy");
+          const searchText = document.getElementById("gSearch").value.trim();
           const hasFilters =
-            getGlossarySearchTerm() ||
-            document.getElementById("gSceneFilter").value;
-          grid.innerHTML = hasFilters
-            ? `<div class="glossary-empty-state"><img src="img/empty%20state%20-%20item.png" alt="No results found. We couldn't find any items matching your search."></div>`
-            : '<p class="empty-note">No items yet.</p>';
+            searchText || document.getElementById("gSceneFilter").value;
+          grid.innerHTML = searchText
+            ? `<div class="glossary-empty-state">
+                <img src="img/empty%20state%20-%20item.png" alt="No results found.">
+                <div class="glossary-empty-content">
+                  <h2>No items match “${esc(searchText)}”</h2>
+                  <p>Gripper looked everywhere. Try a different word, or check the spelling.</p>
+                  <div class="glossary-empty-actions">
+                    <button type="button" class="ghostbtn" data-empty-clear-search>Clear search</button>
+                    <button type="button" class="primarybtn" data-empty-add-item>+ Add “${esc(searchText)}” as a new item</button>
+                  </div>
+                </div>
+              </div>`
+            : hasFilters
+              ? `<div class="glossary-empty-state"><img src="img/empty%20state%20-%20item.png" alt="No results found."></div>`
+              : '<p class="empty-note">No items yet.</p>';
+          if (searchText) {
+            grid.querySelector("[data-empty-clear-search]").onclick = () =>
+              document.getElementById("gSearchClear").click();
+            grid.querySelector("[data-empty-add-item]").onclick = () => {
+              document.getElementById("gAddItemBtn").click();
+              document.getElementById("gName").value = searchText;
+              document
+                .querySelector(
+                  '[data-scene-picker="gScene"] .scene-picker-trigger',
+                )
+                .focus();
+            };
+          }
           updateGlossaryCount();
           updateGlossaryPagination();
           return;
@@ -5098,9 +5237,7 @@
                 triggerRect.bottom -
                 12;
               const spaceAbove =
-                triggerRect.top -
-                Math.max(0, modalBounds?.top ?? 0) -
-                12;
+                triggerRect.top - Math.max(0, modalBounds?.top ?? 0) - 12;
               const opensAbove = spaceBelow < 360 && spaceAbove > spaceBelow;
               const availableHeight = Math.max(
                 140,
@@ -5134,6 +5271,17 @@
             event.preventDefault();
             event.stopPropagation();
             toggleGlossaryScenePin(pin.dataset.pinScene);
+            return;
+          }
+          const addScene = event.target.closest("[data-scene-empty-add]");
+          if (isSceneBrowser && addScene) {
+            event.preventDefault();
+            event.stopPropagation();
+            const sceneName = search.value.trim();
+            closePicker();
+            document.getElementById("gAddSceneBtn").click();
+            document.getElementById("gNewSceneName").value = sceneName;
+            document.getElementById("gNewSceneName").focus();
             return;
           }
           const sceneScope = event.target.closest("[data-scene-scope]");
