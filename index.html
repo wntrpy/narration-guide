@@ -2322,6 +2322,33 @@
         background: #f4e1dc;
         color: var(--danger);
       }
+      .app-update-notice {
+        position: fixed;
+        z-index: 10000;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        left: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: min(520px, calc(100vw - 24px));
+        padding: 12px 14px;
+        transform: translateX(-50%);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+      }
+      .app-update-notice[hidden] {
+        display: none;
+      }
+      @media (max-width: 520px) {
+        .app-update-notice {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
 
       ul.plain {
         padding-left: 18px;
@@ -2378,6 +2405,16 @@
     </style>
   </head>
   <body>
+    <div
+      class="app-update-notice"
+      id="appUpdateNotice"
+      role="status"
+      aria-live="polite"
+      hidden
+    >
+      <span>A new version is ready. Save your changes, then refresh.</span>
+      <button type="button" class="primarybtn" id="appUpdateRefresh">Refresh now</button>
+    </div>
     <div class="app">
       <button
         type="button"
@@ -2521,6 +2558,136 @@
       const SUPABASE_ANON_KEY =
         "sb_publishable_sgfPkQTofiGigIbm9gVjRg_gQSmu617";
       const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const APP_UPDATE_CHECK_INTERVAL_MS = 60_000;
+      const appUpdateNotice = document.getElementById("appUpdateNotice");
+      const dirtyForms = new Set();
+      const loadedDocumentModifiedAt = Date.parse(document.lastModified);
+      let checkedVersion = null;
+      let updateAvailable = false;
+      let checkingForUpdate = false;
+
+      const currentUrl = new URL(window.location.href);
+      if (currentUrl.searchParams.has("_ng_refresh")) {
+        currentUrl.searchParams.delete("_ng_refresh");
+        window.history.replaceState(null, "", currentUrl.href);
+      }
+
+      function reloadLatestVersion() {
+        const reloadUrl = new URL(window.location.href);
+        reloadUrl.searchParams.set("_ng_refresh", String(Date.now()));
+        window.location.replace(reloadUrl.href);
+      }
+
+      function refreshAfterPendingUpdate() {
+        if (!updateAvailable) return;
+        for (const form of dirtyForms) {
+          if (!form.isConnected) dirtyForms.delete(form);
+        }
+        if (dirtyForms.size === 0) {
+          reloadLatestVersion();
+          return;
+        }
+        appUpdateNotice.hidden = false;
+      }
+
+      function clearFormDirty(formId) {
+        const form = document.getElementById(formId);
+        if (form) dirtyForms.delete(form);
+        refreshAfterPendingUpdate();
+      }
+
+      function markFormDirty(event) {
+        if (!(event.target instanceof Element)) return;
+        const form = event.target.closest("form");
+        if (form && !event.target.matches(".scene-picker-search")) {
+          dirtyForms.add(form);
+        }
+      }
+
+      document.addEventListener("input", markFormDirty);
+      document.addEventListener("change", markFormDirty);
+      document.addEventListener("paste", markFormDirty);
+      document.addEventListener("reset", (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+        window.setTimeout(() => {
+          dirtyForms.delete(form);
+          refreshAfterPendingUpdate();
+        }, 0);
+      });
+
+      async function checkForDeployedUpdate() {
+        if (checkingForUpdate || updateAvailable) return;
+        checkingForUpdate = true;
+        try {
+          const checkUrl = new URL(window.location.href);
+          checkUrl.hash = "";
+          checkUrl.searchParams.set("_version_check", String(Date.now()));
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
+          let response;
+          try {
+            response = await fetch(checkUrl, {
+              method: "HEAD",
+              cache: "no-store",
+              signal: controller.signal,
+            });
+          } finally {
+            window.clearTimeout(timeoutId);
+          }
+          if (!response.ok) {
+            throw new Error(`Version check returned HTTP ${response.status}`);
+          }
+
+          const etag = response.headers.get("ETag");
+          const lastModified = response.headers.get("Last-Modified");
+          if (!etag && !lastModified) {
+            throw new Error(
+              "Version check returned no ETag or Last-Modified header",
+            );
+          }
+
+          if (checkedVersion === null) {
+            checkedVersion = { etag, lastModified };
+            const publishedModifiedAt = Date.parse(lastModified || "");
+            if (
+              Number.isFinite(loadedDocumentModifiedAt) &&
+              Number.isFinite(publishedModifiedAt) &&
+              loadedDocumentModifiedAt !== publishedModifiedAt
+            ) {
+              updateAvailable = true;
+            }
+          } else if (
+            (etag && checkedVersion.etag && etag !== checkedVersion.etag) ||
+            (lastModified &&
+              checkedVersion.lastModified &&
+              lastModified !== checkedVersion.lastModified)
+          ) {
+            updateAvailable = true;
+          }
+
+          refreshAfterPendingUpdate();
+        } catch (error) {
+          console.warn("Could not check for a site update; will retry.", error);
+        } finally {
+          checkingForUpdate = false;
+        }
+      }
+
+      document
+        .getElementById("appUpdateRefresh")
+        .addEventListener("click", () => {
+          reloadLatestVersion();
+        });
+      checkForDeployedUpdate();
+      window.setInterval(
+        checkForDeployedUpdate,
+        APP_UPDATE_CHECK_INTERVAL_MS,
+      );
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) checkForDeployedUpdate();
+      });
 
       const themeToggle = document.getElementById("themeToggle");
       const sidebarToggle = document.getElementById("sidebarToggle");
@@ -3589,6 +3756,7 @@
         const modal = document.getElementById("usageUpdateModal");
         document.getElementById("usageAccessCode").value = "";
         document.getElementById("usageUpdateError").textContent = "";
+        clearFormDirty("usageUpdateForm");
         modal.hidden = true;
         if (
           usageUpdateReturnFocus &&
@@ -5189,7 +5357,11 @@
           selectGlossaryScene(scene);
           return;
         }
+        const previousValue = valueInput.value;
         valueInput.value = scene;
+        if (previousValue !== scene) {
+          valueInput.dispatchEvent(new Event("change", { bubbles: true }));
+        }
         picker.querySelector(".scene-picker-trigger").firstChild.textContent =
           scene || "Select a scene";
         picker.querySelectorAll(".scene-browser-select").forEach((button) => {
@@ -5286,8 +5458,10 @@
             const sceneName = search.value.trim();
             closePicker();
             document.getElementById("gAddSceneBtn").click();
-            document.getElementById("gNewSceneName").value = sceneName;
-            document.getElementById("gNewSceneName").focus();
+            const sceneNameInput = document.getElementById("gNewSceneName");
+            sceneNameInput.value = sceneName;
+            sceneNameInput.dispatchEvent(new Event("input", { bubbles: true }));
+            sceneNameInput.focus();
             return;
           }
           const sceneScope = event.target.closest("[data-scene-scope]");
@@ -5316,6 +5490,9 @@
           if (!option) return;
           const previousValue = valueInput.value;
           valueInput.value = option.dataset.scene;
+          if (previousValue !== valueInput.value) {
+            valueInput.dispatchEvent(new Event("change", { bubbles: true }));
+          }
           trigger.firstChild.textContent = option.textContent;
           picker.querySelectorAll(".scene-picker-option").forEach((button) => {
             const selected = button === option;
@@ -5422,6 +5599,7 @@
       const gSceneDeleteModal = document.getElementById("gSceneDeleteModal");
       let pendingSceneDelete = "";
       const closeSceneEdit = () => {
+        clearFormDirty("gSceneEditForm");
         gSceneEditModal.hidden = true;
       };
       const closeSceneDelete = () => {
@@ -5624,6 +5802,7 @@
 
       const gFormModal = document.getElementById("gFormModal");
       const closeGlossaryForm = () => {
+        clearFormDirty("gForm");
         gFormModal.hidden = true;
       };
       document.getElementById("gAddItemBtn").onclick = () => {
@@ -5640,6 +5819,7 @@
 
       const gSceneModal = document.getElementById("gSceneModal");
       const closeGlossarySceneForm = () => {
+        clearFormDirty("gSceneForm");
         gSceneModal.hidden = true;
       };
       document.getElementById("gAddSceneBtn").onclick = () => {
@@ -5760,6 +5940,7 @@
 
       const gEditModal = document.getElementById("gEditModal");
       const closeGlossaryEdit = () => {
+        clearFormDirty("gEditForm");
         gEditModal.hidden = true;
       };
       function openGlossaryEdit(id) {
