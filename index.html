@@ -2413,7 +2413,9 @@
       hidden
     >
       <span>A new version is ready. Save your changes, then refresh.</span>
-      <button type="button" class="primarybtn" id="appUpdateRefresh">Refresh now</button>
+      <button type="button" class="primarybtn" id="appUpdateRefresh">
+        Refresh now
+      </button>
     </div>
     <div class="app">
       <button
@@ -2681,10 +2683,7 @@
           reloadLatestVersion();
         });
       checkForDeployedUpdate();
-      window.setInterval(
-        checkForDeployedUpdate,
-        APP_UPDATE_CHECK_INTERVAL_MS,
-      );
+      window.setInterval(checkForDeployedUpdate, APP_UPDATE_CHECK_INTERVAL_MS);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) checkForDeployedUpdate();
       });
@@ -3529,7 +3528,7 @@
       // GLOSSARY
       panel("glossary").innerHTML = `
   <h1 class="pagetitle">Glossary</h1>
-  <p class="pagedesc">List of items we see on narration episodes</p>
+  <p class="pagedesc">List of items we see on narration episodesss</p>
   <div class="patch-notes" id="gPatchNotes" aria-live="polite"></div>
   <div id="gStatus" class="status-msg"></div>
   <div class="filterbar glossary-toolbar">
