@@ -2322,6 +2322,237 @@
         background: #f4e1dc;
         color: var(--danger);
       }
+      .item-added-toast-layer {
+        position: fixed;
+        right: max(20px, env(safe-area-inset-right, 0px));
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        z-index: 10001;
+        width: min(440px, calc(100vw - 32px));
+        min-height: 112px;
+        pointer-events: none;
+      }
+      .item-added-toast-layer[hidden] {
+        display: none;
+      }
+      .item-added-toast {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        min-height: 112px;
+        padding: 12px 20px 12px 14px;
+        overflow: visible;
+        border: 1px solid #5a4218;
+        border-radius: 14px;
+        background: #191919;
+        color: #f2f2f2;
+        box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+        pointer-events: auto;
+      }
+      .item-added-toast.is-visible {
+        animation: item-added-toast-enter 0.32s ease-out both;
+      }
+      .item-added-toast.is-exiting {
+        animation: item-added-toast-exit 0.32s ease-in forwards;
+      }
+      .item-added-toast::after {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 4px;
+        border-radius: 0 0 13px 13px;
+        background: #f0a900;
+        content: "";
+        pointer-events: none;
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+      .item-added-toast.is-visible::after {
+        animation: item-added-toast-progress 5s linear forwards;
+      }
+      .item-added-toast-close {
+        position: absolute;
+        top: 7px;
+        right: 9px;
+        display: grid;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #aaa;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .item-added-toast-close:hover {
+        background: rgb(255 255 255 / 10%);
+        color: #fff;
+      }
+      .item-added-confetti {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 0;
+        width: 220px;
+        height: 112px;
+        pointer-events: none;
+      }
+      .item-added-confetti-piece {
+        position: absolute;
+        top: var(--confetti-origin-y);
+        left: var(--confetti-origin-x);
+        width: 7px;
+        height: 11px;
+        border-radius: 1px;
+        background: var(--confetti-color);
+        opacity: 0;
+      }
+      .item-added-confetti.is-bursting .item-added-confetti-piece {
+        animation: item-added-confetti-burst 850ms
+          cubic-bezier(0.15, 0.65, 0.25, 1) var(--confetti-delay) both;
+      }
+      .item-added-mascot {
+        position: relative;
+        z-index: 1;
+        flex: 0 0 88px;
+        width: 88px;
+        height: 88px;
+      }
+      .item-added-mascot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .item-added-mascot img:last-child {
+        opacity: 0;
+      }
+      .item-added-mascot.jumping {
+        animation: item-added-mascot-jump 1.25s ease-in-out infinite;
+      }
+      .item-added-mascot.jumping img:first-child {
+        animation: item-added-mascot-rest 1.25s linear infinite;
+      }
+      .item-added-mascot.jumping img:last-child {
+        animation: item-added-mascot-airborne 1.25s linear infinite;
+      }
+      .item-added-toast-copy {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        padding-right: 22px;
+        line-height: 1.35;
+      }
+      .item-added-toast-title {
+        margin: 0 0 3px;
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .item-added-toast-description {
+        margin: 0;
+        overflow-wrap: anywhere;
+        color: #aaa;
+        font-size: 0.92rem;
+      }
+      @keyframes item-added-confetti-burst {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0) rotate(0) scale(0.5);
+        }
+        15% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--confetti-x), var(--confetti-y))
+            rotate(var(--confetti-rotation)) scale(1);
+        }
+      }
+      @keyframes item-added-toast-enter {
+        from {
+          opacity: 0;
+          transform: translateX(110%);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes item-added-toast-exit {
+        from {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateX(110%);
+        }
+      }
+      @keyframes item-added-toast-progress {
+        to {
+          transform: scaleX(0);
+        }
+      }
+      @keyframes item-added-mascot-jump {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        22%,
+        55% {
+          transform: translateY(-42px);
+        }
+        75% {
+          transform: translateY(0);
+        }
+      }
+      @keyframes item-added-mascot-rest {
+        0%,
+        15%,
+        78%,
+        100% {
+          opacity: 1;
+        }
+        16%,
+        77% {
+          opacity: 0;
+        }
+      }
+      @keyframes item-added-mascot-airborne {
+        0%,
+        15%,
+        78%,
+        100% {
+          opacity: 0;
+        }
+        16%,
+        77% {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .item-added-toast.is-visible,
+        .item-added-toast.is-exiting {
+          animation: none;
+        }
+        .item-added-toast.is-visible::after {
+          animation: none;
+        }
+        .item-added-mascot.jumping,
+        .item-added-mascot.jumping img {
+          animation: none;
+        }
+        .item-added-mascot img:last-child {
+          display: none;
+        }
+      }
       .app-update-notice {
         position: fixed;
         z-index: 10000;
@@ -2416,6 +2647,111 @@
       <button type="button" class="primarybtn" id="appUpdateRefresh">
         Refresh now
       </button>
+    </div>
+    <div
+      class="item-added-toast-layer"
+      id="itemAddedToastLayer"
+      hidden
+    >
+      <div class="item-added-confetti" id="itemAddedConfetti" aria-hidden="true">
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 5%; --confetti-origin-y: 54px; --confetti-x: -75px; --confetti-y: -105px; --confetti-rotation: 140deg; --confetti-color: #f0a900; --confetti-delay: 0ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 8%; --confetti-origin-y: 58px; --confetti-x: -65px; --confetti-y: -35px; --confetti-rotation: -90deg; --confetti-color: #e86b45; --confetti-delay: 35ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 11%; --confetti-origin-y: 49px; --confetti-x: -25px; --confetti-y: -100px; --confetti-rotation: 110deg; --confetti-color: #72b8ef; --confetti-delay: 55ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 14%; --confetti-origin-y: 60px; --confetti-x: -100px; --confetti-y: 5px; --confetti-rotation: -130deg; --confetti-color: #8bd1a9; --confetti-delay: 10ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 17%; --confetti-origin-y: 52px; --confetti-x: -45px; --confetti-y: -90px; --confetti-rotation: 160deg; --confetti-color: #f8e98c; --confetti-delay: 45ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 20%; --confetti-origin-y: 56px; --confetti-x: 25px; --confetti-y: -110px; --confetti-rotation: -80deg; --confetti-color: #e86b45; --confetti-delay: 70ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 23%; --confetti-origin-y: 49px; --confetti-x: -105px; --confetti-y: 35px; --confetti-rotation: 120deg; --confetti-color: #72b8ef; --confetti-delay: 25ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 26%; --confetti-origin-y: 58px; --confetti-x: 35px; --confetti-y: -105px; --confetti-rotation: -150deg; --confetti-color: #f0a900; --confetti-delay: 80ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 29%; --confetti-origin-y: 55px; --confetti-x: -100px; --confetti-y: -15px; --confetti-rotation: 90deg; --confetti-color: #8bd1a9; --confetti-delay: 15ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 32%; --confetti-origin-y: 48px; --confetti-x: 45px; --confetti-y: -100px; --confetti-rotation: -110deg; --confetti-color: #f8e98c; --confetti-delay: 60ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 35%; --confetti-origin-y: 59px; --confetti-x: -110px; --confetti-y: 35px; --confetti-rotation: 130deg; --confetti-color: #72b8ef; --confetti-delay: 40ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 38%; --confetti-origin-y: 52px; --confetti-x: 15px; --confetti-y: -108px; --confetti-rotation: -140deg; --confetti-color: #e86b45; --confetti-delay: 5ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 41%; --confetti-origin-y: 50px; --confetti-x: -105px; --confetti-y: -25px; --confetti-rotation: 160deg; --confetti-color: #f8e98c; --confetti-delay: 50ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 44%; --confetti-origin-y: 58px; --confetti-x: 25px; --confetti-y: -120px; --confetti-rotation: -120deg; --confetti-color: #e86b45; --confetti-delay: 30ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 47%; --confetti-origin-y: 55px; --confetti-x: -45px; --confetti-y: -110px; --confetti-rotation: 100deg; --confetti-color: #72b8ef; --confetti-delay: 75ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 50%; --confetti-origin-y: 51px; --confetti-x: 40px; --confetti-y: -108px; --confetti-rotation: -150deg; --confetti-color: #8bd1a9; --confetti-delay: 20ms"
+        ></span>
+        <span
+          class="item-added-confetti-piece"
+          style="--confetti-origin-x: 30%; --confetti-origin-y: 60px; --confetti-x: -15px; --confetti-y: -125px; --confetti-rotation: 130deg; --confetti-color: #f0a900; --confetti-delay: 65ms"
+        ></span>
+      </div>
+      <div
+        class="item-added-toast"
+        id="itemAddedToast"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <div class="item-added-mascot" id="itemAddedMascot" aria-hidden="true">
+          <img src="img/item added - state 1.png" alt="" />
+          <img src="img/item added - state 2.png" alt="" />
+        </div>
+        <button
+          type="button"
+          class="item-added-toast-close"
+          id="itemAddedToastClose"
+          aria-label="Dismiss item added notification"
+        >
+          &times;
+        </button>
+        <div class="item-added-toast-copy">
+          <p class="item-added-toast-title" id="itemAddedToastTitle">
+            Item added!
+          </p>
+          <p
+            class="item-added-toast-description"
+            id="itemAddedToastDescription"
+          ></p>
+        </div>
+      </div>
     </div>
     <div class="app">
       <button
@@ -3716,6 +4052,78 @@
         el.textContent = msg;
         el.className = "status-msg show " + (ok ? "ok" : "err");
         setTimeout(() => el.classList.remove("show"), 4000);
+      }
+
+      const ITEM_ADDED_TOAST_DURATION = 5000;
+      const ITEM_ADDED_TOAST_EXIT_DURATION = 320;
+      let itemAddedToastTimeout;
+      let itemAddedToastExitTimeout;
+      let itemAddedToastEntryHandler;
+      function hideItemAddedToast() {
+        const toast = document.getElementById("itemAddedToast");
+        const toastLayer = document.getElementById("itemAddedToastLayer");
+        if (toastLayer.hidden) return;
+        clearTimeout(itemAddedToastTimeout);
+        clearTimeout(itemAddedToastExitTimeout);
+        if (itemAddedToastEntryHandler) {
+          toast.removeEventListener("animationend", itemAddedToastEntryHandler);
+          itemAddedToastEntryHandler = null;
+        }
+        toast.classList.add("is-exiting");
+        const exitDuration = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches
+          ? 0
+          : ITEM_ADDED_TOAST_EXIT_DURATION;
+        itemAddedToastExitTimeout = setTimeout(() => {
+          toastLayer.hidden = true;
+          toast.classList.remove("is-visible", "is-exiting");
+          document
+            .getElementById("itemAddedMascot")
+            .classList.remove("jumping");
+        }, exitDuration);
+      }
+      document
+        .getElementById("itemAddedToastClose")
+        .addEventListener("click", hideItemAddedToast);
+
+      function showItemAddedToast(name, scene) {
+        const toast = document.getElementById("itemAddedToast");
+        const toastLayer = document.getElementById("itemAddedToastLayer");
+        const mascot = document.getElementById("itemAddedMascot");
+        const confetti = document.getElementById("itemAddedConfetti");
+        document.getElementById("itemAddedToastTitle").textContent =
+          "Item added!";
+        document.getElementById("itemAddedToastDescription").textContent =
+          `“${name}” is now in ${scene}.`;
+        confetti.classList.remove("is-bursting");
+        clearTimeout(itemAddedToastExitTimeout);
+        if (itemAddedToastEntryHandler) {
+          toast.removeEventListener("animationend", itemAddedToastEntryHandler);
+          itemAddedToastEntryHandler = null;
+        }
+        toast.classList.remove("is-visible", "is-exiting");
+        toastLayer.hidden = false;
+        itemAddedToastEntryHandler = (event) => {
+          if (event.animationName !== "item-added-toast-enter") return;
+          toast.removeEventListener("animationend", itemAddedToastEntryHandler);
+          itemAddedToastEntryHandler = null;
+          if (!toastLayer.hidden && !toast.classList.contains("is-exiting")) {
+            mascot.classList.add("jumping");
+            confetti.classList.remove("is-bursting");
+            void confetti.offsetWidth;
+            confetti.classList.add("is-bursting");
+          }
+        };
+        toast.addEventListener("animationend", itemAddedToastEntryHandler);
+        void toast.offsetWidth;
+        toast.classList.add("is-visible");
+        mascot.classList.remove("jumping");
+        clearTimeout(itemAddedToastTimeout);
+        itemAddedToastTimeout = setTimeout(
+          hideItemAddedToast,
+          ITEM_ADDED_TOAST_DURATION,
+        );
       }
 
       let usageSnapshotCache = null;
@@ -6092,7 +6500,7 @@
           e.target.reset();
           setAddPreview(null);
           closeGlossaryForm();
-          showStatus("gStatus", "Item added.", true);
+          showItemAddedToast(name, scene);
           loadGlossary();
           refreshGlossarySceneCounts();
         } catch (err) {
