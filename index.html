@@ -2713,6 +2713,202 @@
           opacity: 1;
         }
       }
+      .scene-added-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10002;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: rgb(13 12 10 / 66%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 420ms ease;
+      }
+      .scene-added-overlay[hidden] {
+        display: none;
+      }
+      .scene-added-overlay.is-visible {
+        opacity: 1;
+      }
+      .scene-added-overlay.is-exiting {
+        opacity: 0;
+      }
+      .scene-added-stage {
+        display: flex;
+        width: min(320px, calc(100vw - 40px));
+        flex-direction: column;
+        align-items: center;
+        transform: translateY(16px) scale(0.96);
+        transition: transform 480ms cubic-bezier(0.2, 0.75, 0.25, 1);
+      }
+      .scene-added-overlay.is-visible .scene-added-stage {
+        transform: translateY(0) scale(1);
+      }
+      .scene-added-message {
+        margin: 0 0 18px;
+        color: #fff8ec;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-shadow: 0 2px 12px rgb(0 0 0 / 35%);
+      }
+      .scene-added-sign {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        width: min(230px, 80%);
+        min-height: 48px;
+        margin-bottom: 12px;
+        padding: 8px 14px;
+        place-items: center;
+        border: 2px solid #9a6937;
+        border-radius: 9px;
+        background: linear-gradient(145deg, #f3bb76, #dfa05b);
+        box-shadow: 0 5px 0 #80552f, 0 10px 22px rgb(0 0 0 / 25%);
+        color: #382719;
+        text-align: center;
+        animation: scene-added-sign-wiggle 1.2s ease-in-out infinite alternate;
+      }
+      .scene-added-sign span {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .scene-added-doorway {
+        position: relative;
+        width: 154px;
+        height: 205px;
+        border: 9px solid #8a6343;
+        border-bottom: 0;
+        border-radius: 13px 13px 0 0;
+        background: #d99945;
+        box-shadow: 0 0 0 2px rgb(255 235 198 / 40%), 0 18px 34px rgb(0 0 0 / 30%);
+        perspective: 700px;
+      }
+      .scene-added-room {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #7a481d 0%, #d89338 54%, #f5bc62 100%);
+        box-shadow: inset 0 0 26px rgb(255 226 161 / 48%);
+      }
+      .scene-added-door {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border: 2px solid #bd7d35;
+        background: linear-gradient(90deg, #a96019, #c47b2c 80%, #a65c18);
+        box-shadow: inset -8px 0 10px rgb(66 34 8 / 18%);
+        transform: rotateY(0);
+        transform-origin: left center;
+        transition: transform 850ms cubic-bezier(0.2, 0.72, 0.2, 1);
+        backface-visibility: hidden;
+      }
+      .scene-added-door::after {
+        position: absolute;
+        top: 54%;
+        right: 12px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #f3c76f;
+        box-shadow: 0 1px 5px rgb(52 31 9 / 40%);
+        content: "";
+      }
+      .scene-added-overlay.is-door-open .scene-added-door {
+        transform: rotateY(-100deg);
+      }
+      .scene-added-mascot {
+        position: absolute;
+        bottom: -1px;
+        left: 50%;
+        z-index: 1;
+        width: 112px;
+        height: 145px;
+        opacity: 0;
+        transform: translate(-50%, 22px) scale(0.94);
+      }
+      .scene-added-mascot img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .scene-added-mascot img:last-child {
+        opacity: 0;
+      }
+      .scene-added-overlay.is-mascot-entered .scene-added-mascot {
+        animation: scene-added-robot-enter 850ms cubic-bezier(0.2, 0.72, 0.2, 1) both;
+      }
+      .scene-added-overlay.is-mascot-entered .scene-added-mascot img:first-child {
+        animation: scene-added-robot-hide 220ms ease 260ms forwards;
+      }
+      .scene-added-overlay.is-mascot-entered .scene-added-mascot img:last-child {
+        animation: scene-added-robot-show 220ms ease 260ms forwards;
+      }
+      .scene-added-floor {
+        width: 216px;
+        height: 13px;
+        margin-top: 0;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 32%);
+        filter: blur(5px);
+      }
+      @keyframes scene-added-robot-enter {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, 22px) scale(0.94);
+        }
+        42% {
+          opacity: 1;
+          transform: translate(-50%, -24px) scale(1.03);
+        }
+        100% {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(1);
+        }
+      }
+      @keyframes scene-added-sign-wiggle {
+        from {
+          transform: rotate(-1.5deg) translateY(0);
+        }
+        to {
+          transform: rotate(1.5deg) translateY(-1px);
+        }
+      }
+      @keyframes scene-added-robot-hide {
+        to {
+          opacity: 0;
+        }
+      }
+      @keyframes scene-added-robot-show {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .scene-added-overlay,
+        .scene-added-stage,
+        .scene-added-door {
+          transition-duration: 1ms;
+        }
+        .scene-added-sign {
+          animation: none;
+        }
+        .scene-added-overlay.is-mascot-entered .scene-added-mascot,
+        .scene-added-overlay.is-mascot-entered .scene-added-mascot img {
+          animation-duration: 1ms;
+          animation-delay: 0ms;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .item-added-toast.is-visible,
         .item-added-toast.is-exiting {
@@ -2955,6 +3151,28 @@
             id="itemAddedToastDescription"
           ></p>
         </div>
+      </div>
+    </div>
+    <div
+      class="scene-added-overlay"
+      id="sceneAddedOverlay"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      hidden
+    >
+      <div class="scene-added-stage">
+        <p class="scene-added-message">Scene added!</p>
+        <div class="scene-added-sign"><span id="sceneAddedName"></span></div>
+        <div class="scene-added-doorway" aria-hidden="true">
+          <div class="scene-added-room"></div>
+          <div class="scene-added-mascot">
+            <img src="img/item added - state 1.png" alt="" />
+            <img src="img/item added - state 2.png" alt="" />
+          </div>
+          <div class="scene-added-door"></div>
+        </div>
+        <div class="scene-added-floor" aria-hidden="true"></div>
       </div>
     </div>
     <div class="app">
@@ -4350,6 +4568,60 @@
           hideItemAddedToast,
           ITEM_ADDED_TOAST_DURATION,
         );
+      }
+
+      const SCENE_ADDED_EXIT_DURATION = 420;
+      let sceneAddedDoorTimeout;
+      let sceneAddedMascotTimeout;
+      let sceneAddedExitTimeout;
+      let sceneAddedHideTimeout;
+      function showSceneAddedAnimation(name) {
+        const overlay = document.getElementById("sceneAddedOverlay");
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        clearTimeout(sceneAddedDoorTimeout);
+        clearTimeout(sceneAddedMascotTimeout);
+        clearTimeout(sceneAddedExitTimeout);
+        clearTimeout(sceneAddedHideTimeout);
+        overlay.classList.remove(
+          "is-visible",
+          "is-door-open",
+          "is-mascot-entered",
+          "is-exiting",
+        );
+        document.getElementById("sceneAddedName").textContent = name;
+        overlay.hidden = false;
+        void overlay.offsetWidth;
+        overlay.classList.add("is-visible");
+
+        const finishAnimation = () => {
+          overlay.classList.add("is-exiting");
+          sceneAddedHideTimeout = setTimeout(() => {
+            overlay.hidden = true;
+            overlay.classList.remove(
+              "is-visible",
+              "is-door-open",
+              "is-mascot-entered",
+              "is-exiting",
+            );
+          }, reducedMotion ? 0 : SCENE_ADDED_EXIT_DURATION);
+        };
+
+        if (reducedMotion) {
+          overlay.classList.add("is-door-open", "is-mascot-entered");
+          sceneAddedExitTimeout = setTimeout(finishAnimation, 1300);
+          return;
+        }
+        sceneAddedDoorTimeout = setTimeout(
+          () => overlay.classList.add("is-door-open"),
+          650,
+        );
+        sceneAddedMascotTimeout = setTimeout(
+          () => overlay.classList.add("is-mascot-entered"),
+          1100,
+        );
+        sceneAddedExitTimeout = setTimeout(finishAnimation, 3400);
       }
 
       let usageSnapshotCache = null;
@@ -6705,6 +6977,7 @@
           closeGlossarySceneForm();
           await loadGlossaryScenes();
           showStatus("gStatus", "Scene added.", true);
+          showSceneAddedAnimation(name);
         });
 
       const gEditModal = document.getElementById("gEditModal");
