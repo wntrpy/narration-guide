@@ -1908,32 +1908,105 @@
           background-position: -220% 0;
         }
       }
-      .g-skeleton {
-        pointer-events: none;
+      .glossary-loader {
+        grid-column: 1 / -1;
+        min-width: 0;
+        text-align: center;
       }
-      .g-skeleton-thumb,
-      .g-skeleton-line {
-        background: linear-gradient(
-          100deg,
-          var(--sage-soft) 25%,
-          var(--paper-raised) 45%,
-          var(--sage-soft) 65%
+      .glossary-loader-stage {
+        position: relative;
+        height: 250px;
+        overflow: hidden;
+        --glossary-loader-mascot-space: 160px;
+        --glossary-loader-box-width: 48px;
+        --glossary-loader-box-entry: 56px;
+      }
+      .glossary-loader-conveyor {
+        position: absolute;
+        inset: 0 var(--glossary-loader-mascot-space) 0 0;
+      }
+      .glossary-loader-belt {
+        position: absolute;
+        right: 0;
+        bottom: 28px;
+        left: 0;
+        height: 14px;
+        border-radius: 999px;
+        background: repeating-linear-gradient(
+          90deg,
+          #555 0 18px,
+          #363636 18px 24px
         );
-        background-size: 220% 100%;
-        animation: glossary-shimmer 1.4s ease-in-out infinite;
+        background-size: 32px 100%;
+        box-shadow: inset 0 2px 3px #2228, 0 2px 0 #111;
+        animation: glossary-belt-roll 0.8s linear infinite;
       }
-      .g-skeleton-thumb {
-        aspect-ratio: 1/1;
+      .glossary-loader-box {
+        position: absolute;
+        bottom: 41px;
+        left: calc(0px - var(--glossary-loader-box-entry));
+        width: var(--glossary-loader-box-width);
+        height: 38px;
+        border-radius: 5px;
+        background: linear-gradient(
+          90deg,
+          #d9a367 0 38%,
+          #e5b47d 38% 62%,
+          #d9a367 62%
+        );
+        box-shadow: inset 0 -3px 0 #bd8952;
+        animation: glossary-box-travel 9s linear infinite;
       }
-      .g-skeleton-line {
-        height: 12px;
-        margin: 11px 10px 5px;
-        border-radius: 6px;
+      .glossary-loader-box--two {
+        animation-delay: -3s;
       }
-      .g-skeleton-line.short {
-        width: 52%;
-        margin-top: 5px;
-        margin-bottom: 12px;
+      .glossary-loader-box--three {
+        animation-delay: -6s;
+        filter: brightness(0.78);
+      }
+      .glossary-loader-mascot {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 160px;
+        height: 160px;
+        object-fit: contain;
+        animation: glossary-gripper-bob 1.8s ease-in-out infinite;
+      }
+      .glossary-loader-message {
+        margin: 0 0 18px;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+      @keyframes glossary-belt-roll {
+        to {
+          background-position: 32px 0;
+        }
+      }
+      @keyframes glossary-box-travel {
+        0% {
+          left: calc(0px - var(--glossary-loader-box-entry));
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        88% {
+          opacity: 1;
+        }
+        100% {
+          left: calc(100% - var(--glossary-loader-box-width));
+          opacity: 0;
+        }
+      }
+      @keyframes glossary-gripper-bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
       }
       .sr-only {
         position: absolute;
@@ -2712,10 +2785,38 @@
           animation: none;
         }
         .g-thumb-placeholder,
-        .g-skeleton-thumb,
-        .g-skeleton-line,
+        .glossary-loader-belt,
+        .glossary-loader-box,
+        .glossary-loader-mascot,
         .lightbox-spinner {
           animation: none;
+        }
+        .glossary-loader-belt {
+          background-position: 0 0;
+        }
+        .glossary-loader-box--one {
+          left: 12%;
+        }
+        .glossary-loader-box--two {
+          left: 42%;
+        }
+        .glossary-loader-box--three {
+          left: 72%;
+        }
+      }
+      @media (max-width: 560px) {
+        .glossary-loader-stage {
+          --glossary-loader-mascot-space: 124px;
+          --glossary-loader-box-width: 40px;
+          --glossary-loader-box-entry: 48px;
+        }
+        .glossary-loader-mascot {
+          width: 124px;
+          height: 124px;
+        }
+        .glossary-loader-box {
+          height: 32px;
+          bottom: 39px;
         }
       }
     </style>
@@ -5057,16 +5158,23 @@
         const grid = document.getElementById("gGrid");
         grid.setAttribute("aria-busy", "true");
         grid.innerHTML = `
-          <p class="sr-only" role="status">${statusText}</p>
-          ${Array.from(
-            { length: 8 },
-            () => `
-              <div class="g-item g-skeleton" aria-hidden="true">
-                <div class="g-skeleton-thumb"></div>
-                <div class="g-skeleton-line"></div>
-                <div class="g-skeleton-line short"></div>
-              </div>`,
-          ).join("")}
+          <div class="glossary-loader">
+            <p class="sr-only" role="status">${statusText}</p>
+            <div class="glossary-loader-stage" aria-hidden="true">
+              <div class="glossary-loader-conveyor">
+                <div class="glossary-loader-belt"></div>
+                <span class="glossary-loader-box glossary-loader-box--one"></span>
+                <span class="glossary-loader-box glossary-loader-box--two"></span>
+                <span class="glossary-loader-box glossary-loader-box--three"></span>
+              </div>
+              <img
+                class="glossary-loader-mascot"
+                src="img/loading%20state.png"
+                alt=""
+              />
+            </div>
+            <p class="glossary-loader-message" aria-hidden="true">${statusText}</p>
+          </div>
         `;
       }
 
