@@ -2047,6 +2047,24 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
       }
+      .g-scene-filter {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        text-align: left;
+        cursor: pointer;
+      }
+      .g-scene-filter:hover {
+        color: var(--ink);
+        transform: none;
+      }
+      .g-scene-filter:hover span {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .g-scene-filter[aria-pressed="true"] {
+        color: var(--ink);
+      }
       .g-scene span {
         min-width: 0;
         overflow-wrap: anywhere;
@@ -5952,7 +5970,7 @@
       </div>
       <div class="g-thumb${fullUrl ? " clickable" : ""}${thumbnailUrl ? " is-loading" : ""}"${fullUrl ? ` data-lightbox-src="${esc(fullUrl)}" data-lightbox-alt="${esc(it.name)}"` : ""}>${thumbnailUrl ? `<img src="${esc(thumbnailUrl)}" alt="${esc(it.name)}" loading="lazy" decoding="async"><span class="g-thumb-placeholder" aria-hidden="true"></span><span class="g-thumb-error" role="status" hidden>Image unavailable</span>` : `<div class="noimg">no photo yet</div>`}</div>
       <div class="g-name">${esc(it.name)}</div>
-      <div class="g-scene"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5" fill="var(--paper)"/></svg><span>${esc(scene)}</span></div>
+      <button type="button" class="g-scene g-scene-filter" data-scene-filter="${escAttr(scene)}" aria-label="Filter items by scene: ${escAttr(scene)}" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5" fill="var(--paper)"/></svg><span>${esc(scene)}</span></button>
       ${it.note ? `<div class="g-note">${esc(it.note)}</div>` : ""}
     </div>
   `;
@@ -6004,6 +6022,10 @@
           };
         });
 
+        grid.querySelectorAll("[data-scene-filter]").forEach((button) => {
+          button.onclick = () => selectGlossaryScene(button.dataset.sceneFilter);
+        });
+
         grid.querySelectorAll("[data-lightbox-src]").forEach((thumb) => {
           thumb.onclick = () => {
             openGlossaryLightbox(
@@ -6046,6 +6068,10 @@
             (scene === SYNTHETIC_SCENE_FILTER &&
               isSyntheticSceneName(it.dataset.scene));
           it.classList.toggle("hidden", !matchesScene);
+          it.querySelector("[data-scene-filter]")?.setAttribute(
+            "aria-pressed",
+            String(scene === it.dataset.scene),
+          );
         });
         updateGlossaryCount();
       }
