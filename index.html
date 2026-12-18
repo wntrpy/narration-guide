@@ -1086,6 +1086,69 @@
         color: var(--ink);
         font: 0.85rem var(--sans);
       }
+      .add-scene-history {
+        display: grid;
+        gap: 9px;
+        margin-bottom: 10px;
+      }
+      .add-scene-history[hidden],
+      .add-scene-history-section[hidden] {
+        display: none;
+      }
+      .add-scene-history-label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--ink-soft);
+        font-size: 0.78rem;
+      }
+      .add-scene-history-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .add-scene-history-chip {
+        min-height: 32px;
+        padding: 5px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink-soft);
+        font: 0.84rem var(--sans);
+        cursor: pointer;
+      }
+      .add-scene-history-chip:hover {
+        border-color: var(--sage);
+        background: var(--sage-soft);
+        color: var(--ink);
+        transform: none;
+      }
+      .add-scene-history-chip.selected,
+      .add-scene-history-chip.last-item {
+        border-color: color-mix(in srgb, var(--tag) 48%, var(--line));
+        background: color-mix(in srgb, var(--tag) 12%, transparent);
+        color: var(--tag);
+      }
+      .add-scene-history-chip.last-item {
+        font-weight: 600;
+      }
+      .add-scene-picker .scene-picker {
+        width: max-content;
+        min-width: 0;
+      }
+      .add-scene-picker .scene-picker-trigger {
+        width: auto;
+        min-height: 36px;
+        justify-content: flex-start;
+      }
+      .add-scene-selected {
+        display: block;
+        margin-top: 6px;
+        color: var(--ink-soft);
+        font-size: 0.8rem;
+      }
+      .add-scene-selected[hidden] {
+        display: none;
+      }
       .scene-picker-search-wrap {
         position: relative;
         margin-bottom: 8px;
@@ -1317,6 +1380,28 @@
         gap: 10px;
         align-items: stretch;
         flex-wrap: wrap;
+      }
+      .photo-input-row input[type="file"] {
+        min-width: 0;
+        color: var(--ink-soft);
+        font: 0.84rem var(--sans);
+      }
+      .photo-input-row input[type="file"]::file-selector-button {
+        margin-right: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--paper-raised);
+        color: var(--ink);
+        font: 600 0.84rem var(--sans);
+        cursor: pointer;
+        transition:
+          background-color 0.16s ease,
+          border-color 0.16s ease;
+      }
+      .photo-input-row input[type="file"]::file-selector-button:hover {
+        border-color: var(--sage);
+        background: var(--sage-soft);
       }
       .paste-zone {
         flex: 1;
@@ -3914,7 +3999,22 @@
       <form class="addform" id="gForm">
         <div class="formgrid">
           <div class="full"><label>Name</label><input type="text" id="gName" placeholder="e.g. revolving spice rack" required></div>
-          <div class="full"><label for="gScene">Where it can be found</label>${scenePickerMarkup("gScene", "Where it can be found", "Select a scene")}</div>
+          <div class="full">
+            <label for="gScene">Scene</label>
+            <div class="add-scene-picker">
+              <div class="add-scene-history" id="gSceneHistory" hidden>
+                <div class="add-scene-history-section" id="gSceneLastSection" hidden>
+                  <button type="button" class="add-scene-history-chip last-item" id="gSceneLastButton" data-add-scene aria-pressed="false"></button>
+                </div>
+                <div class="add-scene-history-section" id="gSceneRecentsSection" hidden>
+                  <span class="add-scene-history-label">Used recently</span>
+                  <div class="add-scene-history-chips" id="gSceneRecentChips"></div>
+                </div>
+              </div>
+              ${scenePickerMarkup("gScene", "Scene", "Select a scene")}
+              <span class="add-scene-selected" id="gSceneSelected" aria-live="polite" hidden></span>
+            </div>
+          </div>
           <div class="full">
             <label>Photo (optional)</label>
             <div class="photo-input-row">
@@ -4027,6 +4127,8 @@
       let glossaryReloadPending = false;
       const GLOSSARY_SCENE_PINS_KEY = "glossary-scene-pins";
       const GLOSSARY_SCENE_RECENTS_KEY = "glossary-scene-recents";
+      const GLOSSARY_ADD_SCENE_LAST_KEY = "glossary-add-scene-last";
+      const GLOSSARY_ADD_SCENE_RECENTS_KEY = "glossary-add-scene-recents";
       const readSavedSceneList = (key) => {
         const value = localStorage.getItem(key);
         if (!value) return [];
@@ -4042,6 +4144,11 @@
       };
       let pinnedGlossaryScenes = readSavedSceneList(GLOSSARY_SCENE_PINS_KEY);
       let recentGlossaryScenes = readSavedSceneList(GLOSSARY_SCENE_RECENTS_KEY);
+      let lastAddedGlossaryScene =
+        localStorage.getItem(GLOSSARY_ADD_SCENE_LAST_KEY) || "";
+      let recentAddedGlossaryScenes = readSavedSceneList(
+        GLOSSARY_ADD_SCENE_RECENTS_KEY,
+      );
       let glossarySceneCounts = new Map();
       let glossarySceneCountsLoaded = false;
       let glossarySyntheticSceneCount = 0;
@@ -5224,6 +5331,107 @@
         updateSceneBrowserPinButtons();
       }
 
+      function renderAddSceneHistory() {
+        const scenePicker = document.querySelector(
+          '[data-scene-picker="gScene"]',
+        );
+        const selectedScene = scenePicker.querySelector(
+          ".scene-picker-value",
+        ).value;
+        scenePicker.querySelector(
+          ".scene-picker-trigger",
+        ).firstChild.textContent = addSceneBrowseLabel();
+        const knownScenes = new Map(
+          getAllGlossaryScenes().map((scene) => [scene.toLowerCase(), scene]),
+        );
+        const lastScene =
+          knownScenes.get(lastAddedGlossaryScene.toLowerCase()) || "";
+        const recentScenes = [
+          ...new Map(
+            recentAddedGlossaryScenes
+              .map((scene) => knownScenes.get(scene.toLowerCase()))
+              .filter(
+                (scene) =>
+                  scene && scene.toLowerCase() !== lastScene.toLowerCase(),
+              )
+              .map((scene) => [scene.toLowerCase(), scene]),
+          ).values(),
+        ].slice(0, 4);
+        const history = document.getElementById("gSceneHistory");
+        const lastSection = document.getElementById("gSceneLastSection");
+        const lastButton = document.getElementById("gSceneLastButton");
+        const recentsSection = document.getElementById("gSceneRecentsSection");
+        const recentChips = document.getElementById("gSceneRecentChips");
+        const selected = selectedScene.toLowerCase();
+
+        lastSection.hidden = !lastScene;
+        lastButton.textContent = lastScene
+          ? `${lastScene} · same as last item`
+          : "";
+        lastButton.dataset.addScene = lastScene;
+        lastButton.setAttribute(
+          "aria-pressed",
+          String(Boolean(lastScene) && selected === lastScene.toLowerCase()),
+        );
+        lastButton.classList.toggle(
+          "selected",
+          Boolean(lastScene) && selected === lastScene.toLowerCase(),
+        );
+        recentsSection.hidden = recentScenes.length === 0;
+        recentChips.innerHTML = recentScenes
+          .map(
+            (scene) =>
+              `<button type="button" class="add-scene-history-chip${selected === scene.toLowerCase() ? " selected" : ""}" data-add-scene="${escAttr(scene)}" aria-pressed="${selected === scene.toLowerCase()}">${esc(scene)}</button>`,
+          )
+          .join("");
+        history.hidden = !lastScene && recentScenes.length === 0;
+
+        const isHistoryScene = [lastScene, ...recentScenes].some(
+          (scene) => scene.toLowerCase() === selected,
+        );
+        const selectedLabel = document.getElementById("gSceneSelected");
+        selectedLabel.textContent = selectedScene
+          ? `Selected: ${selectedScene}`
+          : "";
+        selectedLabel.hidden = !selectedScene || isHistoryScene;
+      }
+
+      function addSceneBrowseLabel() {
+        return lastAddedGlossaryScene ? "Other scene..." : "Select a scene";
+      }
+
+      function rememberAddedGlossaryScene(scene) {
+        const knownScenes = new Map(
+          getAllGlossaryScenes().map((name) => [name.toLowerCase(), name]),
+        );
+        const canonicalScene = knownScenes.get(scene.toLowerCase()) || scene;
+        const previousScene =
+          knownScenes.get(lastAddedGlossaryScene.toLowerCase()) || "";
+        const nextScenes = [
+          ...(previousScene &&
+          previousScene.toLowerCase() !== canonicalScene.toLowerCase()
+            ? [previousScene]
+            : []),
+          ...recentAddedGlossaryScenes,
+        ];
+        const seen = new Set([canonicalScene.toLowerCase()]);
+        recentAddedGlossaryScenes = nextScenes.reduce((scenes, recent) => {
+          const canonical = knownScenes.get(recent.toLowerCase());
+          if (canonical && !seen.has(canonical.toLowerCase())) {
+            seen.add(canonical.toLowerCase());
+            scenes.push(canonical);
+          }
+          return scenes;
+        }, []).slice(0, 4);
+        lastAddedGlossaryScene = canonicalScene;
+        localStorage.setItem(GLOSSARY_ADD_SCENE_LAST_KEY, canonicalScene);
+        localStorage.setItem(
+          GLOSSARY_ADD_SCENE_RECENTS_KEY,
+          JSON.stringify(recentAddedGlossaryScenes),
+        );
+        renderAddSceneHistory();
+      }
+
       function renderGlossarySceneOptions() {
         document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
           const valueInput = picker.querySelector(".scene-picker-value");
@@ -5344,12 +5552,16 @@
             } else {
               picker.querySelector(
                 ".scene-picker-trigger",
-              ).firstChild.textContent = valueInput.value || "Select a scene";
+              ).firstChild.textContent =
+                valueInput.id === "gScene"
+                  ? addSceneBrowseLabel()
+                  : valueInput.value || "Select a scene";
             }
             filterSceneBrowserOptions(
               picker.querySelector(".scene-picker-search").value,
               picker,
             );
+            if (valueInput.id === "gScene") renderAddSceneHistory();
             return;
           }
 
@@ -5397,13 +5609,16 @@
           );
           input.value = scene || "";
           picker.querySelector(".scene-picker-trigger").firstChild.textContent =
-            scene || "Select a scene";
+            id === "gScene"
+              ? addSceneBrowseLabel()
+              : scene || "Select a scene";
           picker.querySelectorAll(".scene-browser-select").forEach((button) => {
             const selected =
               button.dataset.scene.toLowerCase() === input.value.toLowerCase();
             button.classList.toggle("selected", selected);
             button.setAttribute("aria-pressed", String(selected));
           });
+          if (id === "gScene") renderAddSceneHistory();
           return;
         }
         const option = [
@@ -5770,14 +5985,26 @@
           valueInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
         picker.querySelector(".scene-picker-trigger").firstChild.textContent =
-          scene || "Select a scene";
+          valueInput.id === "gScene"
+            ? addSceneBrowseLabel()
+            : scene || "Select a scene";
         picker.querySelectorAll(".scene-browser-select").forEach((button) => {
           const selected =
             button.dataset.scene.toLowerCase() === scene.toLowerCase();
           button.classList.toggle("selected", selected);
           button.setAttribute("aria-pressed", String(selected));
         });
+        if (valueInput.id === "gScene") renderAddSceneHistory();
       }
+
+      document.getElementById("gSceneHistory").addEventListener("click", (event) => {
+        const sceneButton = event.target.closest("[data-add-scene]");
+        if (!sceneButton?.dataset.addScene) return;
+        selectScenePickerScene(
+          document.querySelector('[data-scene-picker="gScene"]'),
+          sceneButton.dataset.addScene,
+        );
+      });
 
       document.querySelectorAll("[data-scene-picker]").forEach((picker) => {
         const trigger = picker.querySelector(".scene-picker-trigger");
@@ -6213,6 +6440,7 @@
         gFormModal.hidden = true;
       };
       document.getElementById("gAddItemBtn").onclick = () => {
+        renderAddSceneHistory();
         gFormModal.hidden = false;
         document.getElementById("gName").focus();
       };
@@ -6498,7 +6726,9 @@
           ]);
           if (error) throw error;
           e.target.reset();
+          setScenePickerValue("gScene", "");
           setAddPreview(null);
+          rememberAddedGlossaryScene(scene);
           closeGlossaryForm();
           showItemAddedToast(name, scene);
           loadGlossary();
