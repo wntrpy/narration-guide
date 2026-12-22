@@ -2226,6 +2226,9 @@
       .form-modal[hidden] {
         display: none;
       }
+      .form-modal.is-closing {
+        pointer-events: none;
+      }
       .migration-dialog {
         width: min(calc(100% - 40px), 560px);
         max-width: none;
@@ -6852,15 +6855,245 @@
       });
 
       const gFormModal = document.getElementById("gFormModal");
+      const gSceneModal = document.getElementById("gSceneModal");
+      const gShortcutsModal = document.getElementById("gShortcutsModal");
+      const popupAnimations = new WeakMap();
+      const popupOrigins = new WeakMap();
+      const popupReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      );
+
+      function getVisiblePopupTriggerRect(triggerButton) {
+        if (!triggerButton?.isConnected) return null;
+        const rect = triggerButton.getBoundingClientRect();
+        const style = getComputedStyle(triggerButton);
+        if (
+          rect.width <= 0 ||
+          rect.height <= 0 ||
+          rect.right <= 0 ||
+          rect.bottom <= 0 ||
+          rect.left >= window.innerWidth ||
+          rect.top >= window.innerHeight ||
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          Number(style.opacity) === 0
+        ) {
+          return null;
+        }
+        return rect;
+      }
+
+      function getPopupOriginTransform(triggerRect, popupRect) {
+        if (!triggerRect) return "translate(0px, 0px) scale(0.15)";
+        const triggerCenterX = triggerRect.left + triggerRect.width / 2;
+        const triggerCenterY = triggerRect.top + triggerRect.height / 2;
+        const popupCenterX = popupRect.left + popupRect.width / 2;
+        const popupCenterY = popupRect.top + popupRect.height / 2;
+        return `translate(${triggerCenterX - popupCenterX}px, ${triggerCenterY - popupCenterY}px) scale(0.15)`;
+      }
+
+      function cancelPopupAnimations(popup, preserveCurrent = false) {
+        const panel = popup.querySelector(".form-modal-panel");
+        const state = popupAnimations.get(popup);
+        const current = preserveCurrent && state
+          ? {
+              transform: getComputedStyle(panel).transform,
+              opacity: getComputedStyle(panel).opacity,
+              backdropColor: getComputedStyle(popup).backgroundColor,
+            }
+          : null;
+        if (state) {
+          state.panelAnimation.onfinish = null;
+          state.backdropAnimation.onfinish = null;
+          state.panelAnimation.cancel();
+          state.backdropAnimation.cancel();
+          popupAnimations.delete(popup);
+        }
+        if (current) {
+          panel.style.transform = current.transform;
+          panel.style.opacity = current.opacity;
+          popup.style.backgroundColor = current.backdropColor;
+        } else {
+          panel.style.removeProperty("transform");
+          panel.style.removeProperty("opacity");
+          popup.style.removeProperty("background-color");
+        }
+        return current;
+      }
+
+      function finishPopupAnimation(popup, state) {
+        if (popupAnimations.get(popup) !== state) return;
+        popupAnimations.delete(popup);
+        state.panelAnimation.onfinish = null;
+        state.backdropAnimation.onfinish = null;
+        if (state.direction === "close") popup.hidden = true;
+        state.panelAnimation.cancel();
+        state.backdropAnimation.cancel();
+        popup.querySelector(".form-modal-panel").style.removeProperty("transform");
+        popup.querySelector(".form-modal-panel").style.removeProperty("opacity");
+        popup.style.removeProperty("background-color");
+        popup.classList.remove("is-closing");
+      }
+
+      function animatePopup(popup, panelFrames, backdropFrames, direction) {
+        const opening = direction === "open";
+        const panelAnimation = popup
+          .querySelector(".form-modal-panel")
+          .animate(panelFrames, {
+            duration: opening ? 380 : 260,
+            easing: opening
+              ? "cubic-bezier(0.16, 1, 0.3, 1)"
+              : "ease-in",
+            fill: "both",
+          });
+        const backdropAnimation = popup.animate(backdropFrames, {
+          duration: opening ? 380 : 260,
+          easing: opening
+            ? "cubic-bezier(0.16, 1, 0.3, 1)"
+            : "ease-in",
+          fill: "both",
+        });
+        const state = {
+          panelAnimation,
+          backdropAnimation,
+          direction,
+          finishedAnimations: 0,
+        };
+        popupAnimations.set(popup, state);
+        const onFinish = () => {
+          state.finishedAnimations += 1;
+          if (state.finishedAnimations === 2) {
+            finishPopupAnimation(popup, state);
+          }
+        };
+        panelAnimation.onfinish = onFinish;
+        backdropAnimation.onfinish = onFinish;
+      }
+
+      function openPopup(popup, triggerButton) {
+        const isAlreadyVisible = !popup.hidden;
+        const hadRunningAnimation = popupAnimations.has(popup);
+        if (isAlreadyVisible && !hadRunningAnimation) return;
+
+        if (popupReducedMotion.matches) {
+          cancelPopupAnimations(popup);
+          popup.classList.remove("is-closing");
+          popup.hidden = false;
+          const visibleTrigger = getVisiblePopupTriggerRect(triggerButton);
+          popupOrigins.set(popup, {
+            triggerButton: visibleTrigger ? triggerButton : null,
+            popupRect: popup.getBoundingClientRect(),
+            backdropColor: getComputedStyle(popup).backgroundColor,
+          });
+          return;
+        }
+
+        const current = hadRunningAnimation
+          ? cancelPopupAnimations(popup, true)
+          : null;
+        popup.hidden = false;
+        popup.classList.remove("is-closing");
+
+        const popupRect = hadRunningAnimation
+          ? popupOrigins.get(popup)?.popupRect || popup.getBoundingClientRect()
+          : popup.getBoundingClientRect();
+        const backdropColor = hadRunningAnimation
+          ? popupOrigins.get(popup)?.backdropColor ||
+            getComputedStyle(popup).backgroundColor
+          : getComputedStyle(popup).backgroundColor;
+        const triggerRect = getVisiblePopupTriggerRect(triggerButton);
+        popupOrigins.set(popup, {
+          triggerButton: triggerRect ? triggerButton : null,
+          popupRect,
+          backdropColor,
+        });
+
+        const originTransform = getPopupOriginTransform(
+          triggerRect,
+          popupRect,
+        );
+        animatePopup(
+          popup,
+          [
+            {
+              transform: current?.transform || originTransform,
+              opacity: current?.opacity || 0,
+            },
+            { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
+          ],
+          [
+            {
+              backgroundColor: current?.backdropColor || "transparent",
+            },
+            { backgroundColor: backdropColor },
+          ],
+          "open",
+        );
+      }
+
+      function closePopup(popup) {
+        if (popup.hidden) return;
+        if (popupReducedMotion.matches) {
+          cancelPopupAnimations(popup);
+          popup.classList.remove("is-closing");
+          popup.hidden = true;
+          return;
+        }
+
+        const hadRunningAnimation = popupAnimations.has(popup);
+        const current = hadRunningAnimation
+          ? cancelPopupAnimations(popup, true)
+          : {
+              transform: getComputedStyle(
+                popup.querySelector(".form-modal-panel"),
+              ).transform,
+              opacity: getComputedStyle(
+                popup.querySelector(".form-modal-panel"),
+              ).opacity,
+              backdropColor: getComputedStyle(popup).backgroundColor,
+            };
+        const origin = popupOrigins.get(popup);
+        const popupRect = popup.getBoundingClientRect();
+        const triggerRect = getVisiblePopupTriggerRect(
+          origin?.triggerButton,
+        );
+        const targetTransform = getPopupOriginTransform(
+          triggerRect,
+          popupRect,
+        );
+        const backdropColor =
+          origin?.backdropColor || current.backdropColor;
+
+        popup.classList.add("is-closing");
+        animatePopup(
+          popup,
+          [
+            {
+              transform: current.transform,
+              opacity: current.opacity,
+            },
+            { transform: targetTransform, opacity: 0 },
+          ],
+          [
+            { backgroundColor: current.backdropColor },
+            { backgroundColor: "transparent" },
+          ],
+          "close",
+        );
+        popupOrigins.set(popup, { ...origin, backdropColor });
+      }
+
       const closeGlossaryForm = () => {
         clearFormDirty("gForm");
-        gFormModal.hidden = true;
+        closePopup(gFormModal);
       };
-      document.getElementById("gAddItemBtn").onclick = () => {
+      function openGlossaryForm(triggerButton) {
         renderAddSceneHistory();
-        gFormModal.hidden = false;
+        openPopup(gFormModal, triggerButton);
         document.getElementById("gName").focus();
-      };
+      }
+      document.getElementById("gAddItemBtn").onclick = (event) =>
+        openGlossaryForm(event.currentTarget);
       document.getElementById("gFormClose").onclick = closeGlossaryForm;
       gFormModal.onclick = (e) => {
         if (e.target === gFormModal) closeGlossaryForm();
@@ -6869,15 +7102,16 @@
         if (e.key === "Escape" && !gFormModal.hidden) closeGlossaryForm();
       });
 
-      const gSceneModal = document.getElementById("gSceneModal");
       const closeGlossarySceneForm = () => {
         clearFormDirty("gSceneForm");
-        gSceneModal.hidden = true;
+        closePopup(gSceneModal);
       };
-      document.getElementById("gAddSceneBtn").onclick = () => {
-        gSceneModal.hidden = false;
+      function openGlossarySceneForm(triggerButton) {
+        openPopup(gSceneModal, triggerButton);
         document.getElementById("gNewSceneName").focus();
-      };
+      }
+      document.getElementById("gAddSceneBtn").onclick = (event) =>
+        openGlossarySceneForm(event.currentTarget);
       document.getElementById("gSceneClose").onclick = closeGlossarySceneForm;
       gSceneModal.onclick = (e) => {
         if (e.target === gSceneModal) closeGlossarySceneForm();
@@ -6885,18 +7119,17 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !gSceneModal.hidden) closeGlossarySceneForm();
       });
-      const gShortcutsModal = document.getElementById("gShortcutsModal");
       const closeGlossaryShortcuts = () => {
-        gShortcutsModal.hidden = true;
+        closePopup(gShortcutsModal);
         document.getElementById("gShortcutsBtn").focus();
       };
-      document.getElementById("gShortcutsBtn").onclick = () => {
+      document.getElementById("gShortcutsBtn").onclick = (event) => {
         if (!shortcutsOnboardingDismissed) {
           shortcutsOnboardingDismissed = true;
           localStorage.setItem("scene-shortcuts-onboarding-dismissed", "true");
           syncShortcutsOnboarding();
         }
-        gShortcutsModal.hidden = false;
+        openPopup(gShortcutsModal, event.currentTarget);
         document.getElementById("gShortcutsClose").focus();
       };
       document.getElementById("gShortcutsClose").onclick =
@@ -6948,10 +7181,10 @@
 
         if (key === "a") {
           event.preventDefault();
-          document.getElementById("gAddItemBtn").click();
+          openGlossaryForm(null);
         } else if (key === "s") {
           event.preventDefault();
-          document.getElementById("gAddSceneBtn").click();
+          openGlossarySceneForm(null);
         } else if (key === "d") {
           event.preventDefault();
           const sceneFilter = document.querySelector(
