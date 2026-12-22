@@ -4305,7 +4305,7 @@
       <button type="button" id="gSceneFilterClear" class="scene-filter-clear" hidden></button>
     </div>
     <p class="scene-shelf-empty" id="gSceneShelfEmpty">Scenes you pick show up here. Pin the ones you use often.</p>
-    <p class="scene-shelf-legend">★ Pinned: kept until you unpin (max 6) &nbsp; ◷ Recent: replaced automatically (max 4)</p>
+    <p class="scene-shelf-legend">★ Pinned: kept until you unpin (max 4) &nbsp; ◷ Recent: replaced automatically (max 6)</p>
   </div>
   <div class="glossary-grid" id="gGrid"></div>
   <div class="glossary-pagination" id="gPagination" aria-live="polite">
@@ -4461,6 +4461,8 @@
       let glossaryLoading = false;
       const GLOSSARY_PAGE_SIZE = 40;
       let glossaryReloadPending = false;
+      const GLOSSARY_SCENE_PIN_LIMIT = 4;
+      const GLOSSARY_SCENE_RECENT_LIMIT = 6;
       const GLOSSARY_SCENE_PINS_KEY = "glossary-scene-pins";
       const GLOSSARY_SCENE_RECENTS_KEY = "glossary-scene-recents";
       const GLOSSARY_ADD_SCENE_LAST_KEY = "glossary-add-scene-last";
@@ -5504,13 +5506,20 @@
             return result;
           }, []);
         };
-        pinnedGlossaryScenes = uniqueKnown(pinnedGlossaryScenes).slice(0, 6);
+        const normalizedPins = uniqueKnown(pinnedGlossaryScenes);
+        pinnedGlossaryScenes = normalizedPins.slice(
+          0,
+          GLOSSARY_SCENE_PIN_LIMIT,
+        );
         const pinnedNames = new Set(
           pinnedGlossaryScenes.map((scene) => scene.toLowerCase()),
         );
-        recentGlossaryScenes = uniqueKnown(recentGlossaryScenes)
+        recentGlossaryScenes = uniqueKnown([
+          ...normalizedPins.slice(GLOSSARY_SCENE_PIN_LIMIT),
+          ...recentGlossaryScenes,
+        ])
           .filter((scene) => !pinnedNames.has(scene.toLowerCase()))
-          .slice(0, 4);
+          .slice(0, GLOSSARY_SCENE_RECENT_LIMIT);
         persistGlossarySceneLists();
       }
 
@@ -5570,7 +5579,7 @@
           ...recentGlossaryScenes.filter(
             (recent) => recent.toLowerCase() !== scene.toLowerCase(),
           ),
-        ].slice(0, 4);
+        ].slice(0, GLOSSARY_SCENE_RECENT_LIMIT);
         persistGlossarySceneLists();
         renderGlossarySceneShelf();
       }
@@ -5602,15 +5611,18 @@
             ...recentGlossaryScenes.filter(
               (recent) => recent.toLowerCase() !== unpinned.toLowerCase(),
             ),
-          ].slice(0, 4);
+          ].slice(0, GLOSSARY_SCENE_RECENT_LIMIT);
         } else {
-          const evicted = pinnedGlossaryScenes[5];
+          const evicted =
+            pinnedGlossaryScenes.length >= GLOSSARY_SCENE_PIN_LIMIT
+              ? pinnedGlossaryScenes[GLOSSARY_SCENE_PIN_LIMIT - 1]
+              : "";
           pinnedGlossaryScenes = [
             scene,
             ...pinnedGlossaryScenes.filter(
               (name) => name.toLowerCase() !== scene.toLowerCase(),
             ),
-          ].slice(0, 6);
+          ].slice(0, GLOSSARY_SCENE_PIN_LIMIT);
           recentGlossaryScenes = recentGlossaryScenes.filter(
             (recent) =>
               recent.toLowerCase() !== scene.toLowerCase() &&
@@ -5619,7 +5631,7 @@
           if (evicted) {
             recentGlossaryScenes = [evicted, ...recentGlossaryScenes].slice(
               0,
-              4,
+              GLOSSARY_SCENE_RECENT_LIMIT,
             );
           }
         }
